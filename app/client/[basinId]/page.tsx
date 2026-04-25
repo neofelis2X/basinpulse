@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { BASINS, getBasin } from "@/lib/basins"
 import { BasinClientView } from "@/components/client/basin-client-view"
+import { getScoreSnapshot } from "@/lib/score-snapshots"
 
 export function generateStaticParams() {
   return BASINS.map((b) => ({ basinId: b.id }))
@@ -24,5 +25,6 @@ export default async function ClientBasinPage({
   const { basinId } = await params
   const basin = getBasin(basinId)
   if (!basin) notFound()
-  return <BasinClientView basin={basin} />
+  const scoreSnapshot = getScoreSnapshot(basinId)
+  return <BasinClientView basin={basin} liveScore={scoreSnapshot ?? undefined} />
 }

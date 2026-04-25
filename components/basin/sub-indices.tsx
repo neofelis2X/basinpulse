@@ -17,18 +17,22 @@ export function SubIndicesGrid({ items }: { items: SubIndex[] }) {
         return (
           <div key={s.key} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {s.label}
-                  {SATELLITE_SOURCES[s.key] && (
-                    <span
-                      title={`Data sources: ${SATELLITE_SOURCES[s.key]}`}
-                      className="inline-flex items-center gap-0.5 rounded bg-primary/10 px-1 py-0.5 text-[9px] font-medium text-primary normal-case tracking-normal cursor-default"
-                    >
-                      <Satellite className="h-2.5 w-2.5" />
-                      EO
-                    </span>
-                  )}
+              <div className="min-w-0">
+                <div className="flex flex-col gap-1">
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {s.label}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {SATELLITE_SOURCES[s.key] && (
+                      <span
+                        title={`Data sources: ${SATELLITE_SOURCES[s.key]}`}
+                        className="inline-flex items-center gap-0.5 rounded bg-primary/10 px-1 py-0.5 text-[9px] font-medium text-primary normal-case tracking-normal cursor-default"
+                      >
+                        <Satellite className="h-2.5 w-2.5" />
+                        EO
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="text-3xl font-semibold tracking-tight tabular-nums">{s.score}</span>

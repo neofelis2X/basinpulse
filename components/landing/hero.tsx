@@ -58,11 +58,12 @@ export function Hero() {
             </div>
             <SatelliteImage
               basinId="donana"
-              layer="ndwi"
+              layer="true"
               width={1400}
               height={620}
               cloudCover={25}
-              alt="Sentinel-2 NDWI of the Doñana / Huelva Basin — critical water stress"
+              errorMode="neutral"
+              alt="Sentinel-2 true color imagery of the Doñana / Huelva Basin"
               aspectClassName="aspect-[16/7]"
               className="rounded-none border-0"
             />

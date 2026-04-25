@@ -1,6 +1,9 @@
 import Link from "next/link"
 import { Activity } from "lucide-react"
 
+/** Fixed for stable SSR/CSR; update periodically. */
+const COPYRIGHT_YEAR = 2026
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/60 bg-background">
@@ -41,9 +44,9 @@ export function SiteFooter() {
       <div className="border-t border-border/60 py-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between md:px-6">
           <p>
-            Contains modified Copernicus Sentinel data {new Date().getFullYear()}, processed by BasinPulse.
+            Contains modified Copernicus Sentinel data {COPYRIGHT_YEAR}, processed by BasinPulse.
           </p>
-          <p>&copy; {new Date().getFullYear()} BasinPulse. All rights reserved.</p>
+          <p>&copy; {COPYRIGHT_YEAR} BasinPulse. All rights reserved.</p>
         </div>
       </div>
     </footer>

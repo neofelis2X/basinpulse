@@ -17,6 +17,8 @@ const TOKEN_URL =
 const PROCESS_URL = "https://sh.dataspace.copernicus.eu/api/v1/process"
 const STATS_URL = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
 const STAC_URL = "https://catalogue.dataspace.copernicus.eu/stac"
+const CDSE_TIMEOUT_MS = 12_000
+const CDSE_RETRY_DELAYS_MS = [350, 900]
 
 export class CdseConfigError extends Error {
   constructor(message = "CDSE credentials not configured") {
@@ -26,6 +28,55 @@ export class CdseConfigError extends Error {
 }
 
 let cachedToken: { token: string; expiresAt: number } | null = null
+
+function withTimeoutSignal(timeoutMs = CDSE_TIMEOUT_MS): AbortSignal {
+  const controller = new AbortController()
+  setTimeout(() => controller.abort(), timeoutMs)
+  return controller.signal
+}
+
+function isTransientCdseError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  const msg = error.message.toLowerCase()
+  return msg.includes("aborted") || msg.includes("timeout") || msg.includes("timed out")
+}
+
+function shouldRetryStatus(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500
+}
+
+async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function fetchWithRetry(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  options?: { retries?: number; timeoutMs?: number; label?: string },
+): Promise<Response> {
+  const retries = options?.retries ?? CDSE_RETRY_DELAYS_MS.length
+  const timeoutMs = options?.timeoutMs ?? CDSE_TIMEOUT_MS
+  let lastError: unknown
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(input, { ...init, signal: withTimeoutSignal(timeoutMs) })
+      if (attempt < retries && shouldRetryStatus(res.status)) {
+        await sleep(CDSE_RETRY_DELAYS_MS[Math.min(attempt, CDSE_RETRY_DELAYS_MS.length - 1)] ?? 1000)
+        continue
+      }
+      return res
+    } catch (error) {
+      lastError = error
+      if (attempt >= retries || !isTransientCdseError(error)) throw error
+      await sleep(CDSE_RETRY_DELAYS_MS[Math.min(attempt, CDSE_RETRY_DELAYS_MS.length - 1)] ?? 1000)
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(`${options?.label ?? "CDSE request"} failed after retries`)
+}
 
 export function isCdseConfigured(): boolean {
   return Boolean(process.env.CDSE_CLIENT_ID && process.env.CDSE_CLIENT_SECRET)
@@ -45,12 +96,12 @@ async function getAccessToken(): Promise<string> {
     client_secret: process.env.CDSE_CLIENT_SECRET!,
   })
 
-  const res = await fetch(TOKEN_URL, {
+  const res = await fetchWithRetry(TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body,
     cache: "no-store",
-  })
+  }, { retries: 1, label: "CDSE token request" })
 
   if (!res.ok) {
     const text = await res.text()
@@ -116,6 +167,30 @@ function clampPixelDimensions(
   return [Math.max(requestedW, minW, 256), Math.max(requestedH, minH, 256)]
 }
 
+/**
+ * Statistical API has a hard raster dimension cap (2500 px per axis).
+ * Keep requested spatial detail when possible, but coarsen automatically
+ * for large bboxes so requests don't fail with COMMON_EXCEPTION.
+ */
+function getStatsResolutionDegrees(bbox: BBox, resolutionMeters: number): { resx: number; resy: number } {
+  const [minLon, minLat, maxLon, maxLat] = bbox
+  const widthDeg = Math.max(0.000001, Math.abs(maxLon - minLon))
+  const heightDeg = Math.max(0.000001, Math.abs(maxLat - minLat))
+  const metersToDeg = resolutionMeters / 111_320
+
+  const MAX_DIM_PX = 2500
+  const minResxForDim = widthDeg / MAX_DIM_PX
+  const minResyForDim = heightDeg / MAX_DIM_PX
+
+  const maxS2Deg = 0.01348
+  const minDeg = 0.0001
+
+  const resx = Math.max(minDeg, Math.min(maxS2Deg, Math.max(metersToDeg, minResxForDim)))
+  const resy = Math.max(minDeg, Math.min(maxS2Deg, Math.max(metersToDeg, minResyForDim)))
+
+  return { resx, resy }
+}
+
 export async function processImage(opts: ProcessImageOpts): Promise<{
   bytes: ArrayBuffer
   contentType: string
@@ -154,7 +229,7 @@ export async function processImage(opts: ProcessImageOpts): Promise<{
     evalscript: opts.evalscript,
   }
 
-  const res = await fetch(PROCESS_URL, {
+  const res = await fetchWithRetry(PROCESS_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -163,7 +238,7 @@ export async function processImage(opts: ProcessImageOpts): Promise<{
     },
     body: JSON.stringify(payload),
     cache: "no-store",
-  })
+  }, { retries: 2, label: "CDSE Processing API request" })
 
   if (!res.ok) {
     const text = await res.text()
@@ -186,6 +261,8 @@ export type StatsOpts = {
   collection?: ProcessImageOpts["collection"]
   resolutionMeters?: number
   maxCloudCoverage?: number
+  /** Optional Statistical API calculation ids for multi-output evalscripts. */
+  outputIds?: string[]
 }
 
 export type StatsResponse = {
@@ -220,6 +297,7 @@ export async function getStatistics(opts: StatsOpts): Promise<StatsResponse> {
   const token = await getAccessToken()
   const collection = opts.collection ?? "sentinel-2-l2a"
   const resolution = opts.resolutionMeters ?? 60
+  const { resx, resy } = getStatsResolutionDegrees(opts.bbox, resolution)
 
   const dataFilter: Record<string, unknown> = {}
   if (collection.startsWith("sentinel-2") && opts.maxCloudCoverage !== undefined) {
@@ -242,17 +320,16 @@ export async function getStatistics(opts: StatsOpts): Promise<StatsResponse> {
     aggregation: {
       timeRange: { from: `${opts.dateRange[0]}T00:00:00Z`, to: `${opts.dateRange[1]}T23:59:59Z` },
       aggregationInterval: { of: opts.aggregationInterval ?? "P10D" },
-      // resx/resy must be in CRS native units. For EPSG:4326 that is degrees,
-      // not metres. 1° ≈ 111 320 m at the equator; clamp so we never exceed
-      // the 1500 m/px S2L2A limit (≈ 0.01348°) nor go below native 10 m.
-      resx: Math.max(0.0001, Math.min(0.01348, resolution / 111_320)),
-      resy: Math.max(0.0001, Math.min(0.01348, resolution / 111_320)),
+      // resx/resy are in degrees for EPSG:4326, and are auto-coarsened for
+      // large bboxes to respect Statistical API pixel-dimension limits.
+      resx,
+      resy,
       evalscript: opts.evalscript,
     },
-    calculations: { default: {} },
+    calculations: Object.fromEntries((opts.outputIds ?? ["default"]).map((id) => [id, {}])),
   }
 
-  const res = await fetch(STATS_URL, {
+  const res = await fetchWithRetry(STATS_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -261,7 +338,7 @@ export async function getStatistics(opts: StatsOpts): Promise<StatsResponse> {
     },
     body: JSON.stringify(payload),
     cache: "no-store",
-  })
+  }, { retries: 2, label: "CDSE Statistical API request" })
 
   if (!res.ok) {
     const text = await res.text()
@@ -301,13 +378,13 @@ export async function searchStac(opts: {
     limit: opts.limit ?? 10,
   }
 
-  const res = await fetch(`${STAC_URL}/search`, {
+  const res = await fetchWithRetry(`${STAC_URL}/search`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(body),
     // STAC catalog is public — no auth required, but cache briefly to be polite.
     next: { revalidate: 300 },
-  })
+  }, { retries: 1, label: "CDSE STAC search" })
 
   if (!res.ok) {
     const text = await res.text()

@@ -1,4 +1,5 @@
 import type { Asset } from "@/lib/basins"
+import type { LiveScoreResponse } from "@/lib/live-score"
 import { Hash, GitCommitVertical, FileCheck2, Lock, Satellite } from "lucide-react"
 
 /**
@@ -7,16 +8,17 @@ import { Hash, GitCommitVertical, FileCheck2, Lock, Satellite } from "lucide-rea
  *
  * Hashes are deterministic from the asset id so the page stays stable.
  */
-export function AuditTrail({ asset }: { asset: Asset }) {
+export function AuditTrail({ asset, liveScore }: { asset: Asset; liveScore?: LiveScoreResponse }) {
   const seed = hash(asset.id)
   const evalHashes = {
     truecolor: shortHash(seed, "truecolor"),
-    ndwi: shortHash(seed, "ndwi"),
-    ndvi: shortHash(seed, "ndvi"),
-    mndwi: shortHash(seed, "mndwi"),
+    ndwi: liveScore?.provenance.evalscript.hash ?? shortHash(seed, "ndwi"),
+    ndvi: liveScore?.provenance.evalscript.hash ?? shortHash(seed, "ndvi"),
+    mndwi: liveScore?.provenance.evalscript.hash ?? shortHash(seed, "mndwi"),
   }
-  const scoreVersion = "bhs-v0.4.2"
-  const computedAt = new Date().toISOString().slice(0, 19) + "Z"
+  const scoreVersion = liveScore?.provenance.methodology ?? "bhs-v0.4.2"
+  const computedAt = liveScore?.provenance.computedAt ?? new Date().toISOString().slice(0, 19) + "Z"
+  const scenes = liveScore?.provenance.scenes.slice(0, 3).map((scene) => scene.id).join("\n")
 
   const steps: Array<{
     icon: typeof Hash
@@ -38,7 +40,15 @@ export function AuditTrail({ asset }: { asset: Asset }) {
       icon: GitCommitVertical,
       title: "Evalscript versions",
       body: <>Pinned, content-addressed evalscripts. Replayable byte-for-byte.</>,
-      code: `truecolor@${evalHashes.truecolor}\nndwi@${evalHashes.ndwi}\nndvi@${evalHashes.ndvi}\nmndwi@${evalHashes.mndwi}`,
+      code: liveScore
+        ? `${liveScore.provenance.evalscript.id}@${liveScore.provenance.evalscript.hash}\noutputs=${liveScore.provenance.evalscript.outputs.join(",")}`
+        : `truecolor@${evalHashes.truecolor}\nndwi@${evalHashes.ndwi}\nndvi@${evalHashes.ndvi}\nmndwi@${evalHashes.mndwi}`,
+    },
+    {
+      icon: Satellite,
+      title: "Source scenes",
+      body: <>Recent STAC scene IDs attached to the score run for replay and audit checks.</>,
+      code: scenes || "No STAC scene IDs attached",
     },
     {
       icon: FileCheck2,
@@ -50,13 +60,15 @@ export function AuditTrail({ asset }: { asset: Asset }) {
           Coefficients published in the methodology paper.
         </>
       ),
-      code: `quantity*0.30 + quality*0.25 + habitat*0.20 + withdrawal*0.15 + regulatory*0.10`,
+      code: liveScore
+        ? `quantity*${liveScore.weights.quantity} + habitat*${liveScore.weights.habitat} + quality*${liveScore.weights.quality}`
+        : `quantity*0.30 + quality*0.25 + habitat*0.20 + withdrawal*0.15 + regulatory*0.10`,
     },
     {
       icon: Lock,
       title: "Computation provenance",
       body: <>Run signature stored alongside the score; matches the public methodology registry.</>,
-      code: `run=${shortHash(seed, "run")} · at=${computedAt}`,
+      code: `run=${liveScore?.provenance.evalscript.hash ?? shortHash(seed, "run")} · at=${computedAt}`,
     },
     ...(asset.galileo?.enhanced
       ? [

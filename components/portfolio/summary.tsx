@@ -1,14 +1,22 @@
 import { BASINS } from "@/lib/basins"
+import type { LiveScoreResponse } from "@/lib/live-score"
 import { TrendingDown, TrendingUp, Droplets, AlertTriangle, ShieldCheck } from "lucide-react"
 
-export function PortfolioSummary() {
-  const total = BASINS.length
-  const red = BASINS.filter((b) => b.status === "red").length
-  const amber = BASINS.filter((b) => b.status === "amber").length
-  const green = BASINS.filter((b) => b.status === "green").length
+export function PortfolioSummary({ scores = [] }: { scores?: LiveScoreResponse[] }) {
+  const byBasin = new Map(scores.map((score) => [score.basinId, score]))
+  const basins = BASINS.map((basin) => {
+    const score = byBasin.get(basin.id)
+    return score
+      ? { ...basin, score: score.headline.score, status: score.headline.status, trend: score.headline.trend }
+      : basin
+  })
+  const total = basins.length
+  const red = basins.filter((b) => b.status === "red").length
+  const amber = basins.filter((b) => b.status === "amber").length
+  const green = basins.filter((b) => b.status === "green").length
   const exposureUsdM = BASINS.flatMap((b) => b.assets).reduce((s, a) => s + a.exposureUsdM, 0)
-  const meanScore = Math.round(BASINS.reduce((s, b) => s + b.score, 0) / total)
-  const meanTrend = Math.round((BASINS.reduce((s, b) => s + b.trend, 0) / total) * 10) / 10
+  const meanScore = Math.round(basins.reduce((s, b) => s + b.score, 0) / total)
+  const meanTrend = Math.round((basins.reduce((s, b) => s + b.trend, 0) / total) * 10) / 10
 
   const cards = [
     {
@@ -51,7 +59,7 @@ export function PortfolioSummary() {
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
       {cards.map((c) => (
         <div key={c.label} className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between">

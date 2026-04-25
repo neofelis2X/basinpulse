@@ -8,9 +8,9 @@ import { RagPill } from "@/components/rag-pill"
 import { Button } from "@/components/ui/button"
 import { ImageryViewer } from "@/components/basin/imagery-viewer"
 import { IndexTimeseries } from "@/components/index-timeseries"
-import { AuditTrail } from "@/components/asset/audit-trail"
 import { ScenesTable } from "@/components/asset/scenes-table"
-import { FrameworkExport } from "@/components/asset/framework-export"
+import { getScoreSnapshot } from "@/lib/score-snapshots"
+import { AssetAuditTrailLive, AssetFrameworkExportLive } from "@/components/asset/asset-live-panels"
 
 export function generateStaticParams() {
   return BASINS.flatMap((b) => b.assets.map((a) => ({ id: a.id })))
@@ -39,6 +39,7 @@ export default async function AssetPage({
   const asset = getAsset(id)
   if (!asset) notFound()
   const basin = getBasin(asset.basinId)!
+  const scoreSnapshot = getScoreSnapshot(asset.basinId)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -125,7 +126,7 @@ export default async function AssetPage({
                 </div>
               </div>
               <ScenesTable assetId={asset.id} />
-              <AuditTrail asset={asset} />
+              <AssetAuditTrailLive asset={asset} initialScore={scoreSnapshot ?? undefined} />
             </div>
             <aside className="flex flex-col gap-6">
               <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -146,7 +147,7 @@ export default async function AssetPage({
                   <Row k="Annual exposure" v={`$${asset.exposureUsdM}M`} mono />
                 </dl>
               </div>
-              <FrameworkExport asset={asset} />
+              <AssetFrameworkExportLive asset={asset} initialScore={scoreSnapshot ?? undefined} />
             </aside>
           </section>
         </div>

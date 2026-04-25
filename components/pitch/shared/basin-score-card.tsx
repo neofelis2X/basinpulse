@@ -17,12 +17,13 @@ export function BasinScoreCard({ basin }: { basin: Basin }) {
       {/* Satellite image */}
       <SatelliteImage
         basinId={basin.id}
-        layer="ndwi"
-        width={700}
-        height={200}
+        layer="true"
+        width={780}
+        height={300}
         cloudCover={25}
-        alt={`${basin.name} NDWI`}
-        aspectClassName="aspect-[7/2]"
+        errorMode="neutral"
+        alt={`${basin.name} true color`}
+        aspectClassName="aspect-[16/7]"
         className="rounded-none border-0"
       />
       <div className="flex flex-col gap-4 p-5">

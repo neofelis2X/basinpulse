@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server"
 import {
+  STATS_EVALSCRIPT_CHLA_PROXY,
   STATS_EVALSCRIPT_NDVI,
   STATS_EVALSCRIPT_NDWI,
   STATS_EVALSCRIPT_NDMI,
+  STATS_EVALSCRIPT_TURBIDITY,
   getStatistics,
   isCdseConfigured,
   type BBox,
@@ -12,18 +14,22 @@ import { getAsset, getBasin } from "@/lib/basins"
 export const runtime = "nodejs"
 export const revalidate = 3600
 
-type Index = "ndwi" | "ndvi" | "ndmi"
+type Index = "ndwi" | "ndvi" | "ndmi" | "turbidity" | "chla"
 
 const SCRIPTS: Record<Index, string> = {
   ndwi: STATS_EVALSCRIPT_NDWI,
   ndvi: STATS_EVALSCRIPT_NDVI,
   ndmi: STATS_EVALSCRIPT_NDMI,
+  turbidity: STATS_EVALSCRIPT_TURBIDITY,
+  chla: STATS_EVALSCRIPT_CHLA_PROXY,
 }
 
 const OUTPUT_KEYS: Record<Index, string> = {
   ndwi: "ndwi",
   ndvi: "ndvi",
   ndmi: "ndmi",
+  turbidity: "turbidity",
+  chla: "chla",
 }
 
 export type TimeseriesPoint = {
@@ -84,17 +90,18 @@ export async function GET(req: Request) {
   }
 
   try {
+    const outKey = OUTPUT_KEYS[index]
     const stats = await getStatistics({
       bbox,
       dateRange: [from, to],
       aggregationInterval: interval,
       evalscript: SCRIPTS[index],
+      outputIds: [outKey, "dataMask"],
       collection: "sentinel-2-l2a",
       maxCloudCoverage: maxCC,
       resolutionMeters: resolution,
     })
 
-    const outKey = OUTPUT_KEYS[index]
     const points: TimeseriesPoint[] = stats.data.map((d) => {
       const band = d.outputs?.[outKey]?.bands?.B0?.stats
       return {

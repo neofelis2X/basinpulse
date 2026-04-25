@@ -20,6 +20,10 @@ export type SatelliteImageProps = {
   className?: string
   /** Aspect ratio class, e.g. "aspect-[16/9]". Falls back to explicit height. */
   aspectClassName?: string
+  /** Use neutral placeholder treatment for card/list contexts. */
+  errorMode?: "diagnostic" | "neutral"
+  /** Optional: hide the lower-left layer label in compact card contexts. */
+  showLayerChip?: boolean
 }
 
 /**
@@ -39,9 +43,12 @@ export function SatelliteImage({
   alt,
   className,
   aspectClassName,
+  errorMode = "diagnostic",
+  showLayerChip = true,
 }: SatelliteImageProps) {
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   const params = new URLSearchParams()
   if (assetId) params.set("asset", assetId)
@@ -53,15 +60,15 @@ export function SatelliteImage({
   if (to) params.set("to", to)
   params.set("cc", String(cloudCover))
   const src = `/api/cdse/image?${params.toString()}`
+  const requestedSrc = attempt > 0 ? `${src}&retry=${attempt}` : src
 
   // Probe HEAD-style with fetch to learn whether CDSE is configured.
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
     setState("loading")
     setErrorMsg(null)
-    fetch(src, { method: "GET", cache: "force-cache" })
+    fetch(requestedSrc, { method: "GET", cache: "force-cache", signal: controller.signal })
       .then(async (r) => {
-        if (cancelled) return
         if (r.ok) {
           setState("ready")
         } else if (r.status === 503) {
@@ -79,13 +86,18 @@ export function SatelliteImage({
         }
       })
       .catch((e) => {
-        if (cancelled) return
+        // Ignore local aborts caused by unmount/navigation or superseded requests.
+        if (e instanceof Error && e.name === "AbortError") return
         setErrorMsg(e instanceof Error ? e.message : "Network error")
         setState("error")
       })
     return () => {
-      cancelled = true
+      controller.abort()
     }
+  }, [requestedSrc])
+
+  useEffect(() => {
+    setAttempt(0)
   }, [src])
 
   return (
@@ -100,11 +112,29 @@ export function SatelliteImage({
       {state === "ready" && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={src}
+          src={requestedSrc}
           alt={alt}
           className="h-full w-full object-cover"
           loading="lazy"
           decoding="async"
+          onError={(event) => {
+            const img = event.currentTarget
+            const failedSrc = img.currentSrc || img.src || ""
+            if (attempt < 1) {
+              setAttempt((n) => n + 1)
+              setState("loading")
+              setErrorMsg("Retrying tile fetch after a transient imagery error…")
+              return
+            }
+            const lower = failedSrc.toLowerCase()
+            if (lower.includes("operation was aborted") || lower.includes("aborterror")) {
+              // Treat abort-like failures as transient and non-noisy in detail panels.
+              setErrorMsg("Tile request timed out. Please try again.")
+            } else {
+              setErrorMsg("Tile fetch failed.")
+            }
+            setState("error")
+          }}
         />
       )}
 
@@ -129,22 +159,32 @@ export function SatelliteImage({
         </div>
       )}
 
-      {state === "error" && (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
-          <AlertCircle className="h-5 w-5 text-destructive" />
-          <div className="text-sm font-medium">Couldn&apos;t load tile</div>
-          <p className="max-w-sm text-xs text-muted-foreground">{errorMsg}</p>
-        </div>
-      )}
+      {state === "error" &&
+        (errorMode === "neutral" ? (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-muted via-muted/80 to-muted/60 p-6 text-center">
+            <span className="text-xs text-muted-foreground">Sentinel-2 preview unavailable</span>
+          </div>
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
+            <AlertCircle className="h-5 w-5 text-destructive" />
+            <div className="text-sm font-medium">Couldn&apos;t load tile</div>
+            <p className="max-w-sm text-xs text-muted-foreground">{errorMsg}</p>
+          </div>
+        ))}
 
-      {/* Layer label */}
-      <div className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-background/80 px-2 py-1 text-[11px] font-medium text-foreground backdrop-blur">
-        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
-        {layerLabel(layer)}
-      </div>
-      <div className="absolute bottom-2 right-2 rounded-md bg-background/80 px-2 py-1 font-mono text-[10px] text-muted-foreground backdrop-blur">
-        Sentinel-2 L2A
-      </div>
+      {state === "ready" && (
+        <>
+          {showLayerChip && (
+            <div className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-background/80 px-2 py-1 text-[11px] font-medium text-foreground backdrop-blur">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
+              {layerLabel(layer)}
+            </div>
+          )}
+          <div className="absolute bottom-2 right-2 rounded-md bg-background/80 px-2 py-1 font-mono text-[10px] text-muted-foreground backdrop-blur">
+            Sentinel-2 L2A
+          </div>
+        </>
+      )}
     </div>
   )
 }

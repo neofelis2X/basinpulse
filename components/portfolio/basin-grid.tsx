@@ -1,49 +1,76 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { ArrowRight } from "lucide-react"
 import { BASINS } from "@/lib/basins"
+import type { LiveScoreResponse } from "@/lib/live-score"
 import { RagPill } from "@/components/rag-pill"
 import { SatelliteImage } from "@/components/satellite-image"
+import { DataStateBadge } from "@/components/data-state-badge"
 
 const STATUS_ORDER = { red: 0, amber: 1, green: 2 }
 
-const SORTED_BASINS = [...BASINS].sort(
-  (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.score - b.score,
-)
+export function BasinGrid({ scores = [] }: { scores?: LiveScoreResponse[] }) {
+  const isEuropean = (region: string) => /europe/i.test(region)
+  const byBasin = new Map(scores.map((score) => [score.basinId, score]))
+  const sortedBasins = BASINS.map((basin) => {
+    const score = byBasin.get(basin.id)
+    return {
+      ...basin,
+      score: score?.headline.score ?? basin.score,
+      status: score?.headline.status ?? basin.status,
+      trend: score?.headline.trend ?? basin.trend,
+      subIndices: score?.subIndices ?? basin.subIndices,
+      sourceState: score?.sourceStates.sentinel2,
+    }
+  }).sort((a, b) => {
+    const europePriority = Number(isEuropean(b.region)) - Number(isEuropean(a.region))
+    if (europePriority !== 0) return europePriority
+    return STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.score - b.score
+  })
 
-export function BasinGrid() {
-  const router = useRouter()
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {SORTED_BASINS.map((b) => (
-        <Link
+    <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {sortedBasins.map((b) => (
+        <article
           key={b.id}
-          href={`/basin/${b.id}`}
-          className="group relative overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-lg"
+          className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-lg"
         >
-          <SatelliteImage
-            basinId={b.id}
-            layer="ndwi"
-            width={780}
-            height={300}
-            cloudCover={30}
-            alt={`Sentinel-2 NDWI of ${b.name}`}
-            aspectClassName="aspect-[16/7]"
-            className="rounded-none border-0"
-          />
+          <Link href={`/basin/${b.id}`} aria-label={`Open ${b.name} basin dashboard`}>
+            <SatelliteImage
+              basinId={b.id}
+              layer="true"
+              width={780}
+              height={300}
+              cloudCover={30}
+              errorMode="neutral"
+              showLayerChip={false}
+              alt={`Sentinel-2 true color of ${b.name}`}
+              aspectClassName="aspect-[16/7]"
+              className="rounded-none border-0"
+            />
+          </Link>
 
-          <div className="flex flex-col gap-3 p-4">
+          <div className="flex flex-1 flex-col gap-3 p-4">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="font-semibold tracking-tight">{b.name}</div>
-                <div className="text-xs text-muted-foreground">{b.region}</div>
+              <div className="min-w-0">
+                <Link
+                  href={`/basin/${b.id}`}
+                  className="line-clamp-2 font-semibold tracking-tight hover:text-primary"
+                >
+                  {b.name}
+                </Link>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="line-clamp-1">{b.region}</span>
+                  {b.sourceState && <DataStateBadge state={b.sourceState} />}
+                </div>
               </div>
-              <RagPill status={b.status} size="sm" />
+              <div className="shrink-0">
+                <RagPill status={b.status} size="sm" />
+              </div>
             </div>
 
-            <div className="flex items-end justify-between">
+            <div className="flex min-h-[64px] items-end justify-between gap-3">
               <div>
                 <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                   Basin Health
@@ -71,8 +98,8 @@ export function BasinGrid() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
-              <div className="flex flex-wrap gap-1.5">
+            <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+              <div className="flex min-w-0 flex-wrap gap-1.5">
                 {b.subIndices.slice(0, 3).map((s) => (
                   <span
                     key={s.key}
@@ -82,21 +109,24 @@ export function BasinGrid() {
                   </span>
                 ))}
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push(`/client/${b.id}`) }}
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  href={`/client/${b.id}`}
                   className="rounded border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground hover:text-foreground"
                 >
                   Client view
-                </button>
-                <span className="inline-flex items-center gap-1 font-medium text-foreground transition-transform group-hover:translate-x-0.5">
+                </Link>
+                <Link
+                  href={`/basin/${b.id}`}
+                  className="inline-flex items-center gap-1 font-medium text-foreground transition-transform group-hover:translate-x-0.5"
+                >
                   Open
                   <ArrowRight className="h-3.5 w-3.5" />
-                </span>
+                </Link>
               </div>
             </div>
           </div>
-        </Link>
+        </article>
       ))}
     </div>
   )

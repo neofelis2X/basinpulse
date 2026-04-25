@@ -1,13 +1,18 @@
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { BasinCompare } from "@/components/compare/basin-compare"
+import { getScoreSnapshot, type ScoreSnapshot } from "@/lib/score-snapshots"
 
 export const metadata = {
   title: "Basin Comparison · BasinPulse",
   description: "Side-by-side Sentinel-powered health comparison across priority sourcing basins.",
 }
 
-export default function ComparePage() {
+export default async function ComparePage() {
+  const scores = ["donana", "murray-darling"]
+    .map((id) => getScoreSnapshot(id))
+    .filter((score): score is ScoreSnapshot => Boolean(score))
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
@@ -28,7 +33,7 @@ export default function ComparePage() {
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-12">
-          <BasinCompare />
+          <BasinCompare scores={scores} />
         </div>
       </main>
       <SiteFooter />
