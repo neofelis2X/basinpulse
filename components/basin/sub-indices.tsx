@@ -1,0 +1,71 @@
+import type { SubIndex } from "@/lib/basins"
+import { scoreToStatus } from "@/lib/basins"
+import { RagPill } from "@/components/rag-pill"
+import { ArrowDown, ArrowUp, Minus } from "lucide-react"
+
+export function SubIndicesGrid({ items }: { items: SubIndex[] }) {
+  return (
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {items.map((s) => {
+        const status = scoreToStatus(s.score)
+        return (
+          <div key={s.key} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {s.label}
+                </div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tracking-tight tabular-nums">{s.score}</span>
+                  <Trend value={s.trend} />
+                </div>
+              </div>
+              <RagPill status={status} size="sm" />
+            </div>
+            {/* Track */}
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.max(0, Math.min(100, s.score))}%`,
+                  background:
+                    status === "green"
+                      ? "var(--rag-green)"
+                      : status === "amber"
+                        ? "var(--rag-amber)"
+                        : "var(--rag-red)",
+                }}
+              />
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">{s.description}</p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function Trend({ value }: { value: number }) {
+  if (value === 0) {
+    return (
+      <span className="inline-flex items-center text-xs text-muted-foreground">
+        <Minus className="h-3 w-3" />
+        flat
+      </span>
+    )
+  }
+  const positive = value > 0
+  const Icon = positive ? ArrowUp : ArrowDown
+  return (
+    <span
+      className={
+        "inline-flex items-center gap-0.5 text-xs font-medium " +
+        (positive ? "text-[var(--rag-green)]" : "text-[var(--rag-red)]")
+      }
+    >
+      <Icon className="h-3 w-3" />
+      {positive ? "+" : ""}
+      {value}
+    </span>
+  )
+}
