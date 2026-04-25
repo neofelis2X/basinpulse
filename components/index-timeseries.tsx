@@ -27,13 +27,47 @@ const INDEX_LABEL: Record<Index, string> = {
   ndmi: "NDMI (canopy moisture)",
 }
 
+// ── Time preset helpers ────────────────────────────────────────────────────
+type PresetId = "3m" | "6m" | "1y" | "2y" | "3y" | "all"
+
+const SEASON_MONTHS: Record<string, [number, number]> = {
+  Spring: [3, 5],   // Mar–May
+  Summer: [6, 8],   // Jun–Aug
+  Autumn: [9, 11],  // Sep–Nov
+  Winter: [12, 2],  // Dec–Feb
+}
+
+function presetRange(id: PresetId): [string, string] {
+  const now = new Date()
+  const today = now.toISOString().slice(0, 10)
+  const ago = (months: number) => {
+    const d = new Date(now)
+    d.setMonth(d.getMonth() - months)
+    return d.toISOString().slice(0, 10)
+  }
+  switch (id) {
+    case "3m":  return [ago(3),  today]
+    case "6m":  return [ago(6),  today]
+    case "1y":  return [ago(12), today]
+    case "2y":  return [ago(24), today]
+    case "3y":  return [ago(36), today]
+    case "all": return ["2022-01-01", today]
+  }
+}
+
+const PRESET_LABELS: Record<PresetId, string> = {
+  "3m": "3M", "6m": "6M", "1y": "1Y", "2y": "2Y", "3y": "3Y", "all": "All"
+}
+
+// ── Component ──────────────────────────────────────────────────────────────
 export function IndexTimeseries({
   basinId,
   assetId,
   index = "ndwi",
-  from,
-  to,
+  from: fromProp,
+  to: toProp,
   height = 220,
+  showPresets = true,
 }: {
   basinId?: string
   assetId?: string
@@ -41,19 +75,24 @@ export function IndexTimeseries({
   from?: string
   to?: string
   height?: number
+  showPresets?: boolean
 }) {
-  const [points, setPoints] = useState<Point[] | null>(null)
-  const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
+  const [preset, setPreset]   = useState<PresetId>("2y")
+  const [points, setPoints]   = useState<Point[] | null>(null)
+  const [state, setState]     = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [isDemo, setIsDemo] = useState(false)
+  const [isDemo, setIsDemo]   = useState(false)
+
+  // Caller-supplied range wins; otherwise use the selected preset
+  const [from, to] = fromProp && toProp ? [fromProp, toProp] : presetRange(preset)
 
   useEffect(() => {
     const params = new URLSearchParams()
     if (assetId) params.set("asset", assetId)
     else if (basinId) params.set("basin", basinId)
     params.set("index", index)
-    if (from) params.set("from", from)
-    if (to) params.set("to", to)
+    params.set("from", from)
+    params.set("to", to)
 
     let cancelled = false
     setState("loading")
@@ -85,14 +124,13 @@ export function IndexTimeseries({
         setErrorMsg(e instanceof Error ? e.message : "Network error")
         setState("error")
       })
-    return () => {
-      cancelled = true
-    }
+    return () => { cancelled = true }
   }, [basinId, assetId, index, from, to])
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
+      {/* Header row */}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="text-sm font-medium">{INDEX_LABEL[index]}</div>
           {isDemo && state === "ready" && (
@@ -101,8 +139,27 @@ export function IndexTimeseries({
             </span>
           )}
         </div>
+        {/* Preset buttons — hidden when caller controls range */}
+        {showPresets && !fromProp && (
+          <div className="flex items-center gap-0.5 rounded-md border border-border bg-muted/40 p-0.5">
+            {(Object.keys(PRESET_LABELS) as PresetId[]).map((id) => (
+              <button
+                key={id}
+                onClick={() => setPreset(id)}
+                className={
+                  "rounded px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors " +
+                  (preset === id
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                {PRESET_LABELS[id]}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="text-[11px] text-muted-foreground">
-          {points && state === "ready" ? `${points.length} obs` : ""}
+          {points && state === "ready" ? `${points.length} obs · ${from.slice(0, 7)} → ${to.slice(0, 7)}` : ""}
         </div>
       </div>
       <div style={{ height }} className="w-full">

@@ -92,9 +92,11 @@ export default async function BasinPage({
                   </div>
                   <RagPill status={basin.status} />
                 </div>
-                <Button size="sm" variant="outline">
-                  <Download className="mr-1.5 h-3.5 w-3.5" />
-                  Basin report
+                <Button size="sm" variant="outline" asChild>
+                  <Link href={`/client/${basin.id}`}>
+                    <Download className="mr-1.5 h-3.5 w-3.5" />
+                    Client view
+                  </Link>
                 </Button>
               </div>
             </div>

@@ -1,4 +1,7 @@
+"use client"
+
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowRight } from "lucide-react"
 import { BASINS } from "@/lib/basins"
 import { RagPill } from "@/components/rag-pill"
@@ -11,6 +14,7 @@ const SORTED_BASINS = [...BASINS].sort(
 )
 
 export function BasinGrid() {
+  const router = useRouter()
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {SORTED_BASINS.map((b) => (
@@ -78,10 +82,18 @@ export function BasinGrid() {
                   </span>
                 ))}
               </div>
-              <span className="inline-flex items-center gap-1 font-medium text-foreground transition-transform group-hover:translate-x-0.5">
-                Open
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push(`/client/${b.id}`) }}
+                  className="rounded border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Client view
+                </button>
+                <span className="inline-flex items-center gap-1 font-medium text-foreground transition-transform group-hover:translate-x-0.5">
+                  Open
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
             </div>
           </div>
         </Link>

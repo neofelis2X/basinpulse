@@ -98,6 +98,24 @@ const DATA_TYPE: Record<NonNullable<ProcessImageOpts["collection"]>, string> = {
  * Run a Processing API request and return raw image bytes.
  * Suitable for streaming through a Next.js Route Handler.
  */
+/** Compute minimum pixels needed for each axis to stay under the S2L2A 1500 m/px cap. */
+function clampPixelDimensions(
+  bbox: BBox,
+  requestedW: number,
+  requestedH: number,
+): [number, number] {
+  const [minLon, minLat, maxLon, maxLat] = bbox
+  const centerLat = (minLat + maxLat) / 2
+  const mPerDegLon = 111_320 * Math.cos((centerLat * Math.PI) / 180)
+  const mPerDegLat = 111_320
+  const bboxWidthM  = Math.abs(maxLon - minLon) * mPerDegLon
+  const bboxHeightM = Math.abs(maxLat - minLat) * mPerDegLat
+  const MAX_M_PER_PX = 1400 // 1400 m/px — safely below the 1500 limit
+  const minW = Math.ceil(bboxWidthM  / MAX_M_PER_PX)
+  const minH = Math.ceil(bboxHeightM / MAX_M_PER_PX)
+  return [Math.max(requestedW, minW, 256), Math.max(requestedH, minH, 256)]
+}
+
 export async function processImage(opts: ProcessImageOpts): Promise<{
   bytes: ArrayBuffer
   contentType: string
@@ -105,6 +123,7 @@ export async function processImage(opts: ProcessImageOpts): Promise<{
   const token = await getAccessToken()
   const collection = opts.collection ?? "sentinel-2-l2a"
   const format = opts.format ?? "image/jpeg"
+  const [width, height] = clampPixelDimensions(opts.bbox, opts.width ?? 768, opts.height ?? 512)
 
   const dataFilter: Record<string, unknown> = {
     timeRange: { from: `${opts.dateRange[0]}T00:00:00Z`, to: `${opts.dateRange[1]}T23:59:59Z` },
@@ -128,8 +147,8 @@ export async function processImage(opts: ProcessImageOpts): Promise<{
       ],
     },
     output: {
-      width: opts.width ?? 768,
-      height: opts.height ?? 512,
+      width,
+      height,
       responses: [{ identifier: "default", format: { type: format } }],
     },
     evalscript: opts.evalscript,
@@ -223,8 +242,11 @@ export async function getStatistics(opts: StatsOpts): Promise<StatsResponse> {
     aggregation: {
       timeRange: { from: `${opts.dateRange[0]}T00:00:00Z`, to: `${opts.dateRange[1]}T23:59:59Z` },
       aggregationInterval: { of: opts.aggregationInterval ?? "P10D" },
-      resx: resolution,
-      resy: resolution,
+      // resx/resy must be in CRS native units. For EPSG:4326 that is degrees,
+      // not metres. 1° ≈ 111 320 m at the equator; clamp so we never exceed
+      // the 1500 m/px S2L2A limit (≈ 0.01348°) nor go below native 10 m.
+      resx: Math.max(0.0001, Math.min(0.01348, resolution / 111_320)),
+      resy: Math.max(0.0001, Math.min(0.01348, resolution / 111_320)),
       evalscript: opts.evalscript,
     },
     calculations: { default: {} },

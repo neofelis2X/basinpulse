@@ -124,25 +124,46 @@ function qualityScore(inp: SatelliteInputs): ComputedSubScore {
 }
 
 function habitatScore(inp: SatelliteInputs): ComputedSubScore {
-  // Riparian NDVI: bare < 0.1, sparse 0.2–0.4, healthy > 0.65
+  // --- Riparian NDVI mean (weight 0.50) ---
+  // 0.10 = bare/degraded riparian zone; 0.75 = healthy gallery forest / dense shrub.
+  // Values above 0.75 exist (tropical) but are saturated at 100.
   const ndviScore = linearMap(inp.ndviRiparianMean, 0.10, 0.75, 0, 100)
 
-  // 3-year trend: −0.15 = severe loss (→0), +0.05 = recovery (→100)
-  const trendScore = clamp(50 + inp.ndviDelta3yr * 333, 0, 100)
+  // --- NDVI 3-year trend (weight 0.30) ---
+  // Asymmetric, anchored at 60 for stable (delta = 0) ecosystems.
+  // Rationale: a stable riparian zone is genuinely healthy — it should score
+  // above the amber threshold (45), not at neutral 50.
+  // Loss  [−0.20 → 0]:   score [0 → 60]   (−0.20 = irreversible deforestation)
+  // Recovery [0 → +0.20]: score [60 → 100] (rewarded but rare in practice)
+  const trendScore = inp.ndviDelta3yr < 0
+    ? linearMap(inp.ndviDelta3yr, -0.20, 0, 0, 60)
+    : linearMap(inp.ndviDelta3yr,  0, 0.20, 60, 100)
 
-  // Deforestation proxy: fraction of pixels with NDVI < 0.2
-  const deforestScore = clamp(100 - inp.barePixelFraction * 500, 0, 100)
+  // --- Bare pixel fraction / land cover change (weight 0.20) ---
+  // Piecewise linear scale calibrated to riparian ecology:
+  //   <2%  : pristine / minor edge effects → 88–100
+  //   2–5% : noticeable clearance → 70–88
+  //   5–10%: significant degradation → 45–70
+  //   10–20%: severe, likely legal or large-scale clearing → 10–45
+  //   >20% : catastrophic; essentially no riparian buffer left → 0–10
+  const bpct = inp.barePixelFraction * 100
+  const deforestScore = bpct <=  2 ? linearMap(bpct,  0,  2, 100, 88)
+                      : bpct <=  5 ? linearMap(bpct,  2,  5,  88, 70)
+                      : bpct <= 10 ? linearMap(bpct,  5, 10,  70, 45)
+                      : bpct <= 20 ? linearMap(bpct, 10, 20,  45, 10)
+                      :              clamp(linearMap(bpct, 20, 40, 10,  0), 0, 100)
 
   const score = round1(0.50 * ndviScore + 0.30 * trendScore + 0.20 * deforestScore)
-  const trend = round1(inp.ndviDelta3yr * 40)
+  // Trend in score-points: scale NDVI delta so −0.20 ≈ −10 pts, +0.20 ≈ +10 pts
+  const trend = round1(inp.ndviDelta3yr * 50)
 
   return {
     score,
     trend,
     inputs: [
       `Riparian NDVI ${inp.ndviRiparianMean.toFixed(3)} → ${ndviScore.toFixed(0)}/100`,
-      `3-yr NDVI Δ ${inp.ndviDelta3yr > 0 ? "+" : ""}${inp.ndviDelta3yr.toFixed(3)} → ${trendScore.toFixed(0)}/100`,
-      `Bare fraction ${(inp.barePixelFraction * 100).toFixed(1)}% → ${deforestScore.toFixed(0)}/100`,
+      `3-yr NDVI Δ ${inp.ndviDelta3yr >= 0 ? "+" : ""}${inp.ndviDelta3yr.toFixed(3)} → ${trendScore.toFixed(0)}/100 (stable=60)`,
+      `Bare fraction ${bpct.toFixed(1)}% → ${deforestScore.toFixed(0)}/100`,
     ],
   }
 }
