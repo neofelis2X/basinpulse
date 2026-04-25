@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Activity } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SiteHeaderMobile } from "@/components/site-header-mobile"
 
 export function SiteHeader() {
   return (
@@ -29,7 +30,8 @@ export function SiteHeader() {
             Data
           </Link>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          <SiteHeaderMobile />
           <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
             <Link href="/onboard">Add supply chain</Link>
           </Button>

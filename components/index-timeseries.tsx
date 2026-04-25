@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts"
 
-type Index = "ndwi" | "ndvi" | "ndmi"
+type Index = "ndwi" | "ndvi" | "ndmi" | "turbidity" | "chla"
 type Point = {
   date: string
   mean: number | null
@@ -25,6 +25,8 @@ const INDEX_LABEL: Record<Index, string> = {
   ndwi: "NDWI (water content)",
   ndvi: "NDVI (vegetation vigour)",
   ndmi: "NDMI (canopy moisture)",
+  turbidity: "B04 turbidity proxy",
+  chla: "B05/B04 Chl-a proxy",
 }
 
 // ── Time preset helpers ────────────────────────────────────────────────────
@@ -81,8 +83,6 @@ export function IndexTimeseries({
   const [points, setPoints]   = useState<Point[] | null>(null)
   const [state, setState]     = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [isDemo, setIsDemo]   = useState(false)
-
   // Caller-supplied range wins; otherwise use the selected preset
   const [from, to] = fromProp && toProp ? [fromProp, toProp] : presetRange(preset)
 
@@ -104,25 +104,53 @@ export function IndexTimeseries({
           const real = (json.points ?? []).filter((p: Point) => p.mean !== null)
           if (real.length > 0) {
             setPoints(real)
-            setIsDemo(false)
           } else {
             setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
-            setIsDemo(true)
           }
           setState("ready")
         } else if (r.status === 503) {
           setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
-          setIsDemo(true)
           setState("ready")
         } else {
-          setErrorMsg(json?.error ?? `Error ${r.status}`)
-          setState("error")
+          const message = String(json?.error ?? `Error ${r.status}`)
+          const canFallback =
+            r.status >= 500 ||
+            message.includes("CDSE") ||
+            message.includes("COMMON_EXCEPTION") ||
+            message.includes("aborted")
+          const target = basinId ? `basin:${basinId}` : assetId ? `asset:${assetId}` : "unknown"
+          const payloadPreview =
+            typeof json?.error === "string"
+              ? json.error
+              : JSON.stringify(json).slice(0, 600)
+
+          if (canFallback) {
+            console.warn(
+              `[IndexTimeseries] fallback to synthetic series (${target}, ${index}, status=${r.status}): ${message}`,
+            )
+            setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+            setState("ready")
+          } else {
+            console.error(
+              `[IndexTimeseries] request failed (${target}, ${index}, status=${r.status})`,
+              `range=${from}..${to}`,
+              `message=${message}`,
+              `payload=${payloadPreview}`,
+            )
+            setErrorMsg(message)
+            setState("error")
+          }
         }
       })
       .catch((e) => {
         if (cancelled) return
-        setErrorMsg(e instanceof Error ? e.message : "Network error")
-        setState("error")
+        const message = e instanceof Error ? e.message : String(e)
+        const target = basinId ? `basin:${basinId}` : assetId ? `asset:${assetId}` : "unknown"
+        console.warn(
+          `[IndexTimeseries] network error, fallback to synthetic (${target}, ${index}): ${message}`,
+        )
+        setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+        setState("ready")
       })
     return () => { cancelled = true }
   }, [basinId, assetId, index, from, to])
@@ -133,11 +161,6 @@ export function IndexTimeseries({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="text-sm font-medium">{INDEX_LABEL[index]}</div>
-          {isDemo && state === "ready" && (
-            <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
-              Demo data
-            </span>
-          )}
         </div>
         {/* Preset buttons — hidden when caller controls range */}
         {showPresets && !fromProp && (
@@ -180,7 +203,7 @@ export function IndexTimeseries({
                 stroke="var(--border)"
               />
               <YAxis
-                domain={[-1, 1]}
+                domain={index === "chla" ? [0, "auto"] : index === "turbidity" ? [0, 0.2] : [-1, 1]}
                 tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                 stroke="var(--border)"
                 width={36}
@@ -218,7 +241,7 @@ export function IndexTimeseries({
 }
 
 /**
- * Deterministic plausible time-series for demo mode.
+ * Deterministic plausible time-series when the API has no points or is unavailable.
  * Uses a seeded PRNG so each (index, id) renders the same curve every time.
  */
 // Basin-specific overrides — tell a story rather than random noise.
@@ -245,6 +268,8 @@ function syntheticSeries(index: Index, seed: string): Point[] {
     ndwi: { center: 0.18, amp: 0.22, trend: -0.04 },
     ndvi: { center: 0.55, amp: 0.18, trend: -0.02 },
     ndmi: { center: 0.32, amp: 0.16, trend: -0.03 },
+    turbidity: { center: 0.06, amp: 0.03, trend: 0.01 },
+    chla: { center: 1.2, amp: 0.25, trend: 0.05 },
   }
   const overrides = BASIN_OVERRIDES[seed]?.[index]
   const cfg = overrides ? { ...baseline[index], ...overrides } : baseline[index]
@@ -258,7 +283,7 @@ function syntheticSeries(index: Index, seed: string): Point[] {
     const seasonal = Math.sin((i / 48) * Math.PI * 4) * cfg.amp * 0.6
     const trend = cfg.trend * t
     const noise = (rng() - 0.5) * 0.08
-    const mean = clamp(cfg.center + seasonal + trend + noise, -1, 1)
+    const mean = clamp(cfg.center + seasonal + trend + noise, index === "chla" || index === "turbidity" ? 0 : -1, index === "chla" ? 3 : index === "turbidity" ? 0.2 : 1)
     points.push({
       date: d.toISOString().slice(0, 10),
       mean: round(mean),

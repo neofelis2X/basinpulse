@@ -97,7 +97,15 @@ export async function GET(req: Request) {
     })
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error"
-    return NextResponse.json({ error: message }, { status: 502 })
+    const lower = message.toLowerCase()
+    const transient = lower.includes("aborted") || lower.includes("timeout")
+    return NextResponse.json(
+      {
+        error: message,
+        transient,
+      },
+      { status: transient ? 504 : 502 },
+    )
   }
 }
 

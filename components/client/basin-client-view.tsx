@@ -4,7 +4,10 @@ import React, { useState } from "react"
 import Link from "next/link"
 import type { Basin } from "@/lib/basins"
 import { SatelliteImage } from "@/components/satellite-image"
-import { getDemoInputs } from "@/lib/score"
+import { useLiveScoreAutoRefresh } from "@/components/live-score-auto-refresh"
+import { getDemoInputs, type SatelliteInputs } from "@/lib/score"
+import { formatLiveScoreSourceLabel, type LiveScoreResponse } from "@/lib/live-score"
+import { DataStateBadge } from "@/components/data-state-badge"
 
 // ── types ──────────────────────────────────────────────────────────────────
 type Tab = "health" | "compliance" | "trends" | "alerts" | "sites" | "steward"
@@ -85,8 +88,8 @@ function Sparkline({ values, color = INK[3], fill, height = 36 }: { values: numb
 }
 
 // ── indicator helpers ──────────────────────────────────────────────────────
-function buildIndicators(basinId: string) {
-  const inp = getDemoInputs(basinId)
+function buildIndicators(basinId: string, inputs?: SatelliteInputs) {
+  const inp = inputs ?? getDemoInputs(basinId)
   if (!inp) return []
   return [
     { name: "NDWI Δ",       val: (inp.ndwiMean - inp.ndwiBaseline).toFixed(3), sub: "vs 5yr mean",                source: "S2" },
@@ -98,8 +101,8 @@ function buildIndicators(basinId: string) {
   ]
 }
 
-function buildTrends(basinId: string) {
-  const inp = getDemoInputs(basinId)
+function buildTrends(basinId: string, inputs?: SatelliteInputs) {
+  const inp = inputs ?? getDemoInputs(basinId)
   if (!inp) return []
   const ramp = (a: number, b: number, n = 15) => Array.from({ length: n }, (_, i) => a + (b - a) * (i / (n - 1)))
   return [
@@ -231,21 +234,32 @@ function EUPolicyPanel({ basin }: { basin: Basin }) {
   )
 }
 
-function HealthPanel({ basin }: { basin: Basin }) {
+function HealthPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScoreResponse }) {
   const sub3 = basin.subIndices.filter(s => ["quantity","quality","habitat"].includes(s.key))
   const sparkData: Record<string, number[]> = {
     quantity: [78,76,72,70,68,65,62,60,62,60,58,56,58,sub3.find(s=>s.key==="quantity")?.score??58],
     quality:  [62,64,66,68,70,68,70,72,71,73,71,72,71,72,sub3.find(s=>s.key==="quality")?.score??71],
     habitat:  [70,69,68,67,66,65,65,64,64,63,63,62,62,63,sub3.find(s=>s.key==="habitat")?.score??63],
   }
-  const indicators = buildIndicators(basin.id)
+  const indicators = buildIndicators(basin.id, liveScore?.inputs)
   const sc = RAG_COLOR[basin.status]
 
   return (
     <>
       {/* BHS score */}
       <div style={S.section}>
-        <div style={S.railH}><span>Basin Health Score</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>updated 4 hr ago</span></div>
+        <div style={S.railH}>
+          <span>Basin Health Score</span>
+          <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>
+            {liveScore && "snapshot" in liveScore ? "Build snapshot" : liveScore ? formatLiveScoreSourceLabel(liveScore.sourceMode) : "Baseline"}
+          </span>
+        </div>
+        {liveScore && (
+          <div style={{ marginBottom: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <DataStateBadge state={liveScore.sourceStates.sentinel2} label={"snapshot" in liveScore ? "Build snapshot" : formatLiveScoreSourceLabel(liveScore.sourceMode)} />
+            <DataStateBadge state={liveScore.sourceStates.era5} />
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ fontSize: 52, fontWeight: 700, lineHeight: 1, color: INK[1], fontVariantNumeric: "tabular-nums" }}>{basin.score}</span>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -502,8 +516,8 @@ function CompliancePanel({ basin }: { basin: Basin }) {
 // ══════════════════════════════════════════════════════════════════════════
 // Panel: Trends
 // ══════════════════════════════════════════════════════════════════════════
-function TrendsPanel({ basin }: { basin: Basin }) {
-  const series = buildTrends(basin.id)
+function TrendsPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScoreResponse }) {
+  const series = buildTrends(basin.id, liveScore?.inputs)
   return (
     <>
       <div style={S.section}>
@@ -538,18 +552,26 @@ function TrendsPanel({ basin }: { basin: Basin }) {
 // ══════════════════════════════════════════════════════════════════════════
 // Panel: Alerts
 // ══════════════════════════════════════════════════════════════════════════
-function AlertsPanel({ basin }: { basin: Basin }) {
-  const SEV_COLOR: Record<string, string> = { drought: "#ef4444", flood: "#3b82f6", pollution: "#f59e0b", regulatory: "#6366f1" }
-  const SEV_LABEL: Record<string, string> = { drought: "HIGH", flood: "MED", pollution: "MED", regulatory: "LOW" }
+function AlertsPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScoreResponse }) {
+  const SEV_COLOR: Record<string, string> = { drought: "#ef4444", flood: "#3b82f6", pollution: "#f59e0b", habitat: "#10b981", regulatory: "#6366f1" }
+  const SEV_LABEL: Record<string, string> = { drought: "HIGH", flood: "MED", pollution: "MED", habitat: "MED", regulatory: "LOW" }
+  const alerts = [
+    ...(liveScore?.alerts.map((alert) => ({
+      kind: alert.kind,
+      summary: `${alert.title}: ${alert.summary}`,
+      date: alert.date,
+    })) ?? []),
+    ...basin.signals,
+  ]
   return (
     <>
       <div style={S.section}>
-        <div style={S.railH}><span>Active alerts</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{basin.signals.length} open</span></div>
-        {basin.signals.length === 0 && <div style={{ fontSize: 12, color: INK[4] }}>No active alerts — basin conditions within normal range.</div>}
-        {basin.signals.map((sig, i) => {
+        <div style={S.railH}><span>Active alerts</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{alerts.length} open</span></div>
+        {alerts.length === 0 && <div style={{ fontSize: 12, color: INK[4] }}>No active alerts — basin conditions within normal range.</div>}
+        {alerts.map((sig, i) => {
           const c = SEV_COLOR[sig.kind] ?? "#6b7280"
           return (
-            <div key={i} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: i < basin.signals.length - 1 ? "1px solid rgba(0,0,0,0.06)" : "none" }}>
+            <div key={i} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: i < alerts.length - 1 ? "1px solid rgba(0,0,0,0.06)" : "none" }}>
               <div style={{ width: 3, borderRadius: 999, background: c, flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 3 }}>
@@ -683,29 +705,38 @@ function StewardPanel({ basin }: { basin: Basin }) {
 // ══════════════════════════════════════════════════════════════════════════
 // Main component
 // ══════════════════════════════════════════════════════════════════════════
-export function BasinClientView({ basin }: { basin: Basin }) {
+export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?: LiveScoreResponse }) {
+  const { liveScore: hydratedScore } = useLiveScoreAutoRefresh({ basinId: basin.id, initialScore: liveScore })
   const [tab, setTab]         = useState<Tab>("health")
   const [persona, setPersona] = useState<Persona>("sustain")
-  const [overlay, setOverlay] = useState<Layer>("ndwi")
+  const [overlay, setOverlay] = useState<Layer>("true")
   const [opacity, setOpacity] = useState(0.85)
   const [timeIdx, setTimeIdx] = useState(TIMELINE.length - 1)
   const [showSites, setShowSites] = useState(true)
   const [compare, setCompare]   = useState(false)
 
-  const alertCount = basin.signals.length
-  if (alertCount > 0) {
-    const alertTab = TABS.find(t => t.id === "alerts")
-    if (alertTab) alertTab.badge = alertCount
-  }
+  const displayBasin = hydratedScore
+    ? {
+        ...basin,
+        score: hydratedScore.headline.score,
+        status: hydratedScore.headline.status,
+        trend: hydratedScore.headline.trend,
+        subIndices: hydratedScore.subIndices,
+      }
+    : basin
+  const alertCount = basin.signals.length + (hydratedScore?.alerts.length ?? 0)
+  const tabs = TABS.map((item) =>
+    item.id === "alerts" && alertCount > 0 ? { ...item, badge: alertCount } : item,
+  )
 
   const layerLeg = LAYER_LEGEND[overlay]
-  const sc = RAG_COLOR[basin.status]
+  const sc = RAG_COLOR[displayBasin.status]
 
   return (
-    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden", background: "#f4f3ee", fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" }}>
+    <div className="flex h-[100dvh] flex-col overflow-hidden" style={{ background: "#f4f3ee", fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" }}>
 
       {/* ── Top bar ── */}
-      <div style={{ height: 52, flexShrink: 0, background: "#0d1b2a", display: "flex", alignItems: "center", gap: 0, paddingLeft: 16, paddingRight: 16, borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+      <div className="flex min-h-[52px] shrink-0 flex-wrap items-center gap-y-2 px-4 py-2 lg:flex-nowrap lg:py-0" style={{ background: "#0d1b2a", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
         {/* Brand */}
         <div style={{ display: "flex", alignItems: "center", gap: 9, marginRight: 24 }}>
           <div style={{ width: 28, height: 28, borderRadius: 7, background: "rgba(255,255,255,0.10)", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -720,11 +751,11 @@ export function BasinClientView({ basin }: { basin: Basin }) {
         {/* Basin breadcrumb */}
         <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8 }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21 L 16 16"/></svg>
-          <span style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>{basin.region}</span>
+          <span style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>{displayBasin.region}</span>
           <span style={{ color: "rgba(255,255,255,0.2)" }}>›</span>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#fff" }}>{basin.name}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#fff" }}>{displayBasin.name}</span>
           <span style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", fontVariantNumeric: "tabular-nums", fontFamily: "monospace" }}>
-            {basin.center[1].toFixed(1)}°N, {basin.center[0].toFixed(1)}°{basin.center[0] >= 0 ? "E" : "W"}
+            {displayBasin.center[1].toFixed(1)}°N, {displayBasin.center[0].toFixed(1)}°{displayBasin.center[0] >= 0 ? "E" : "W"}
           </span>
         </div>
 
@@ -741,33 +772,33 @@ export function BasinClientView({ basin }: { basin: Basin }) {
         {/* Live pill */}
         <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 999, padding: "3px 10px", marginRight: 12 }}>
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 0 2px rgba(16,185,129,0.3)", flexShrink: 0 }} />
-          <span style={{ fontSize: 10, fontWeight: 600, color: "#10b981" }}>Coverage live</span>
+          <span style={{ fontSize: 10, fontWeight: 600, color: "#10b981" }}>{hydratedScore && "snapshot" in hydratedScore ? "Build snapshot" : hydratedScore ? formatLiveScoreSourceLabel(hydratedScore.sourceMode) : "Baseline inputs"}</span>
         </div>
 
         {/* Nav links */}
-        <Link href={`/basin/${basin.id}`} style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", textDecoration: "none", marginRight: 12 }}>Full dashboard ↗</Link>
+        <Link href={`/basin/${displayBasin.id}`} style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", textDecoration: "none", marginRight: 12 }}>Full dashboard ↗</Link>
         <Link href="/portfolio" style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", textDecoration: "none" }}>Portfolio</Link>
       </div>
 
       {/* ── Middle: map + right rail ── */}
-      <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
+      <div className="flex flex-1 flex-col overflow-hidden lg:flex-row">
 
         {/* Map */}
-        <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+        <div className="relative min-h-[45vh] flex-1 overflow-hidden lg:min-h-0">
           <SatelliteImage
-            basinId={basin.id}
+            basinId={displayBasin.id}
             layer={overlay === "mndwi" ? "mndwi" : overlay === "true" ? "true" : overlay}
             width={1400} height={900} cloudCover={25}
-            alt={`Sentinel-2 ${overlay.toUpperCase()} of ${basin.name}`}
+            alt={`Sentinel-2 ${overlay.toUpperCase()} of ${displayBasin.name}`}
             aspectClassName="h-full w-full"
             className="rounded-none border-0 object-cover"
           />
 
           {/* Site markers overlay */}
-          {showSites && basin.assets.map(a => {
+          {showSites && displayBasin.assets.map(a => {
             const c = RAG_COLOR[a.status]
             // Approximate pixel position within bbox
-            const [minLon, minLat, maxLon, maxLat] = basin.bbox
+            const [minLon, minLat, maxLon, maxLat] = displayBasin.bbox
             const px = ((a.center[0] - minLon) / (maxLon - minLon)) * 100
             const py = ((maxLat - a.center[1]) / (maxLat - minLat)) * 100
             return (
@@ -790,7 +821,7 @@ export function BasinClientView({ basin }: { basin: Basin }) {
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, color: "rgba(255,255,255,0.45)", fontVariantNumeric: "tabular-nums", marginBottom: 8 }}>
               <span>{layerLeg.lo}</span><span>{layerLeg.hi}</span>
             </div>
-            <input type="range" min={0} max={100} value={Math.round(opacity * 100)}
+            <input aria-label="Layer opacity" type="range" min={0} max={100} value={Math.round(opacity * 100)}
               onChange={e => setOpacity(parseInt(e.target.value) / 100)}
               style={{ width: "100%", accentColor: "oklch(0.78 0.13 220)" }} />
             <div style={{ fontSize: 9, color: "rgba(255,255,255,0.35)", marginTop: 4 }}>{TIMELINE[timeIdx]}</div>
@@ -798,20 +829,24 @@ export function BasinClientView({ basin }: { basin: Basin }) {
 
           {/* Zoom controls */}
           <div style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", display: "flex", flexDirection: "column", gap: 2 }}>
-            {["+", "−", "⊙"].map(z => (
-              <button key={z} style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(13,27,42,0.80)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.08)", color: "#fff", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>{z}</button>
+            {[
+              { label: "Zoom in", symbol: "+" },
+              { label: "Zoom out", symbol: "−" },
+              { label: "Reset map view", symbol: "⊙" },
+            ].map(z => (
+              <button key={z.label} aria-label={z.label} style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(13,27,42,0.80)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.08)", color: "#fff", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>{z.symbol}</button>
             ))}
           </div>
         </div>
 
         {/* ── Right rail ── */}
-        <div style={{ width: 380, flexShrink: 0, background: "#fff", borderLeft: "1px solid rgba(0,0,0,0.08)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden lg:w-[380px] lg:flex-none" style={{ background: "#fff", borderLeft: "1px solid rgba(0,0,0,0.08)" }}>
 
           {/* Tabs */}
-          <div style={{ display: "flex", borderBottom: "1px solid rgba(0,0,0,0.08)", flexShrink: 0, overflowX: "auto" }}>
-            {TABS.map(t => (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                style={{ flex: "0 0 auto", padding: "10px 12px", fontSize: 11, fontWeight: tab === t.id ? 700 : 500, color: tab === t.id ? "#0d1b2a" : "#8a9aaa", borderBottom: tab === t.id ? "2px solid #0d1b2a" : "2px solid transparent", background: "none", border: "none", borderBottom: tab === t.id ? "2px solid #0d1b2a" : "2px solid transparent", cursor: "pointer", display: "flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}>
+          <div role="tablist" aria-label="Basin client sections" style={{ display: "flex", borderBottom: "1px solid rgba(0,0,0,0.08)", flexShrink: 0, overflowX: "auto" }}>
+            {tabs.map(t => (
+              <button key={t.id} id={`client-tab-${t.id}`} role="tab" aria-selected={tab === t.id} aria-controls={`client-panel-${t.id}`} onClick={() => setTab(t.id)}
+                style={{ flex: "0 0 auto", padding: "10px 12px", fontSize: 11, fontWeight: tab === t.id ? 700 : 500, color: tab === t.id ? "#0d1b2a" : "#8a9aaa", background: "none", border: "none", borderBottom: tab === t.id ? "2px solid #0d1b2a" : "2px solid transparent", cursor: "pointer", display: "flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}>
                 {t.name}
                 {t.badge != null && (
                   <span style={{ fontSize: 9, fontWeight: 700, padding: "1px 5px", borderRadius: 999, background: "#ef4444", color: "#fff" }}>{t.badge}</span>
@@ -824,38 +859,38 @@ export function BasinClientView({ basin }: { basin: Basin }) {
           <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(0,0,0,0.08)", flexShrink: 0, background: "#f4f3ee" }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: INK[1] }}>{basin.name}</div>
-                <div style={{ fontSize: 11, color: INK[3], marginTop: 2 }}>{basin.region} · {basin.countries.join(", ")}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: INK[1] }}>{displayBasin.name}</div>
+                <div style={{ fontSize: 11, color: INK[3], marginTop: 2 }}>{displayBasin.region} · {displayBasin.countries.join(", ")}</div>
                 <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                  <span style={{ fontSize: 10, color: INK[3] }}>💧 {basin.areaKm2.toLocaleString()} km²</span>
-                  <span style={{ fontSize: 10, color: INK[3] }}>· {basin.populationM}M people</span>
+                  <span style={{ fontSize: 10, color: INK[3] }}>💧 {displayBasin.areaKm2.toLocaleString()} km²</span>
+                  <span style={{ fontSize: 10, color: INK[3] }}>· {displayBasin.populationM}M people</span>
                 </div>
               </div>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: sc + "18", border: `1px solid ${sc}44`, borderRadius: 999, padding: "3px 10px", fontSize: 10, fontWeight: 700, color: sc, letterSpacing: "0.06em", flexShrink: 0 }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: sc }} />
-                {RAG_LABEL[basin.status]}
+                {RAG_LABEL[displayBasin.status]}
               </span>
             </div>
           </div>
 
           {/* Panel content */}
-          <div style={{ flex: 1, overflowY: "auto" }}>
-            {tab === "health"     && <HealthPanel basin={basin} />}
-            {tab === "compliance" && <CompliancePanel basin={basin} />}
-            {tab === "trends"     && <TrendsPanel basin={basin} />}
-            {tab === "alerts"     && <AlertsPanel basin={basin} />}
-            {tab === "sites"      && <SitesPanel basin={basin} />}
-            {tab === "steward"    && <StewardPanel basin={basin} />}
+          <div id={`client-panel-${tab}`} role="tabpanel" aria-labelledby={`client-tab-${tab}`} style={{ flex: 1, overflowY: "auto" }}>
+            {tab === "health"     && <HealthPanel basin={displayBasin} liveScore={hydratedScore} />}
+            {tab === "compliance" && <CompliancePanel basin={displayBasin} />}
+            {tab === "trends"     && <TrendsPanel basin={displayBasin} liveScore={hydratedScore} />}
+            {tab === "alerts"     && <AlertsPanel basin={displayBasin} liveScore={hydratedScore} />}
+            {tab === "sites"      && <SitesPanel basin={displayBasin} />}
+            {tab === "steward"    && <StewardPanel basin={displayBasin} />}
           </div>
         </div>
       </div>
 
       {/* ── Bottom dock ── */}
-      <div style={{ height: 48, flexShrink: 0, background: "#0d1b2a", borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: 8, paddingLeft: 16, paddingRight: 16 }}>
+      <div className="flex min-h-[48px] shrink-0 items-center gap-2 overflow-x-auto px-4 py-2" style={{ background: "#0d1b2a", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         {/* Layer buttons */}
         <div style={{ display: "flex", gap: 4, background: "rgba(255,255,255,0.06)", borderRadius: 8, padding: 3 }}>
           {LAYERS.map(L => (
-            <button key={L.id} onClick={() => setOverlay(L.id)} title={L.full}
+            <button key={L.id} onClick={() => setOverlay(L.id)} title={L.full} aria-pressed={overlay === L.id}
               style={{ fontSize: 10, fontWeight: 600, padding: "3px 9px", borderRadius: 6, border: "none", cursor: "pointer", background: overlay === L.id ? "#fff" : "transparent", color: overlay === L.id ? "#0d1b2a" : "rgba(255,255,255,0.5)", transition: "all 0.12s" }}>
               {L.name}
             </button>
@@ -881,11 +916,11 @@ export function BasinClientView({ basin }: { basin: Basin }) {
         <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1 }}>
           <span style={{ fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,0.5)", fontVariantNumeric: "tabular-nums", minWidth: 60 }}>{TIMELINE[timeIdx]}</span>
           <div style={{ flex: 1, position: "relative" }}>
-            <input type="range" min={0} max={TIMELINE.length - 1} value={timeIdx}
+            <input aria-label="Timeline month" type="range" min={0} max={TIMELINE.length - 1} value={timeIdx}
               onChange={e => setTimeIdx(parseInt(e.target.value))}
               style={{ width: "100%", accentColor: "oklch(0.78 0.13 220)" }} />
           </div>
-          <button style={{ width: 28, height: 28, borderRadius: 6, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <button aria-label="Play timeline" style={{ width: 28, height: 28, borderRadius: 6, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <svg width="10" height="10" viewBox="0 0 24 24" fill="rgba(255,255,255,0.6)"><path d="M6 4 L 20 12 L 6 20 Z"/></svg>
           </button>
         </div>

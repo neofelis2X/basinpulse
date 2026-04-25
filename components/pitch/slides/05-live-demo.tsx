@@ -8,7 +8,7 @@ export function Slide05LiveDemo() {
   return (
     <div className="flex h-full flex-col justify-center gap-6 px-16 py-10">
       <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">Live Demo</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">Live walkthrough</span>
         <h2 className="text-5xl font-semibold tracking-tight">
           Two EU basins. One platform. Unambiguous signal.
         </h2>

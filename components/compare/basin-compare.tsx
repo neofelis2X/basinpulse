@@ -1,7 +1,9 @@
 "use client"
 
 import { BASINS } from "@/lib/basins"
+import type { LiveScoreResponse } from "@/lib/live-score"
 import { RagPill } from "@/components/rag-pill"
+import { DataStateBadge } from "@/components/data-state-badge"
 import {
   Radar,
   RadarChart,
@@ -15,8 +17,20 @@ import { ArrowDown, ArrowUp, Minus } from "lucide-react"
 
 const BASIN_IDS = ["donana", "murray-darling"] as const
 
-export function BasinCompare() {
-  const basins = BASIN_IDS.map((id) => BASINS.find((b) => b.id === id)!)
+export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) {
+  const byBasin = new Map(scores.map((score) => [score.basinId, score]))
+  const basins = BASIN_IDS.map((id) => {
+    const basin = BASINS.find((b) => b.id === id)!
+    const score = byBasin.get(id)
+    return {
+      ...basin,
+      score: score?.headline.score ?? basin.score,
+      status: score?.headline.status ?? basin.status,
+      trend: score?.headline.trend ?? basin.trend,
+      subIndices: score?.subIndices ?? basin.subIndices,
+      sourceState: score?.sourceStates.sentinel2,
+    }
+  })
 
   // Radar data — satellite-derived sub-indices only (Quantity, Quality, Habitat)
   const radarData = ["quantity", "quality", "habitat"].map((key) => {
@@ -48,7 +62,10 @@ export function BasinCompare() {
                   {b.countries.join(", ")} · {b.areaKm2.toLocaleString()} km²
                 </div>
               </div>
-              <RagPill status={b.status} />
+              <div className="flex flex-col items-end gap-1">
+                <RagPill status={b.status} />
+                {b.sourceState && <DataStateBadge state={b.sourceState} />}
+              </div>
             </div>
 
             <div className="flex items-end gap-3">
@@ -155,11 +172,12 @@ export function BasinCompare() {
       </div>
 
       {/* Comparison table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
         <div className="border-b border-border bg-muted/40 px-4 py-2.5 text-sm font-semibold">
           Full comparison
         </div>
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] text-sm">
           <thead>
             <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="px-4 py-3 font-medium">Indicator</th>
@@ -220,6 +238,7 @@ export function BasinCompare() {
             />
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   )
