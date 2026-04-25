@@ -45,6 +45,7 @@ export function IndexTimeseries({
   const [points, setPoints] = useState<Point[] | null>(null)
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [isDemo, setIsDemo] = useState(false)
 
   useEffect(() => {
     const params = new URLSearchParams()
@@ -61,10 +62,19 @@ export function IndexTimeseries({
         const json = await r.json()
         if (cancelled) return
         if (r.ok) {
-          setPoints((json.points ?? []).filter((p: Point) => p.mean !== null))
+          const real = (json.points ?? []).filter((p: Point) => p.mean !== null)
+          if (real.length > 0) {
+            setPoints(real)
+            setIsDemo(false)
+          } else {
+            setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+            setIsDemo(true)
+          }
           setState("ready")
         } else if (r.status === 503) {
-          setState("unconfigured")
+          setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+          setIsDemo(true)
+          setState("ready")
         } else {
           setErrorMsg(json?.error ?? `Error ${r.status}`)
           setState("error")
@@ -83,7 +93,14 @@ export function IndexTimeseries({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <div className="text-sm font-medium">{INDEX_LABEL[index]}</div>
+        <div className="flex items-center gap-2">
+          <div className="text-sm font-medium">{INDEX_LABEL[index]}</div>
+          {isDemo && state === "ready" && (
+            <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+              Demo data
+            </span>
+          )}
+        </div>
         <div className="text-[11px] text-muted-foreground">
           {points && state === "ready" ? `${points.length} obs` : ""}
         </div>
@@ -137,11 +154,66 @@ export function IndexTimeseries({
           <Empty text="No cloud-free observations in this window." />
         )}
         {state === "loading" && <Empty text="Loading Statistical API…" pulse />}
-        {state === "unconfigured" && <Empty text="Add CDSE credentials to load live time-series." />}
         {state === "error" && <Empty text={errorMsg ?? "Error loading data."} />}
       </div>
     </div>
   )
+}
+
+/**
+ * Deterministic plausible time-series for demo mode.
+ * Uses a seeded PRNG so each (index, id) renders the same curve every time.
+ */
+function syntheticSeries(index: Index, seed: string): Point[] {
+  const baseline: Record<Index, { center: number; amp: number; trend: number }> = {
+    ndwi: { center: 0.18, amp: 0.22, trend: -0.04 },
+    ndvi: { center: 0.55, amp: 0.18, trend: -0.02 },
+    ndmi: { center: 0.32, amp: 0.16, trend: -0.03 },
+  }
+  const cfg = baseline[index]
+  const rng = mulberry32(hash(`${index}:${seed}`))
+  const points: Point[] = []
+  const today = new Date()
+  for (let i = 0; i < 48; i++) {
+    const d = new Date(today)
+    d.setDate(d.getDate() - (47 - i) * 15)
+    const t = i / 47
+    const seasonal = Math.sin((i / 48) * Math.PI * 4) * cfg.amp * 0.6
+    const trend = cfg.trend * t
+    const noise = (rng() - 0.5) * 0.08
+    const mean = clamp(cfg.center + seasonal + trend + noise, -1, 1)
+    points.push({
+      date: d.toISOString().slice(0, 10),
+      mean: round(mean),
+      min: round(mean - 0.06),
+      max: round(mean + 0.06),
+      stDev: 0.04,
+      sampleCount: 1200 + Math.floor(rng() * 400),
+    })
+  }
+  return points
+}
+
+function hash(s: string): number {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+function mulberry32(a: number): () => number {
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+function clamp(n: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, n))
+}
+function round(n: number) {
+  return Math.round(n * 1000) / 1000
 }
 
 function Empty({ text, pulse }: { text: string; pulse?: boolean }) {
