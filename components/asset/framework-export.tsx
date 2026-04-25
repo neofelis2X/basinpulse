@@ -1,3 +1,5 @@
+"use client"
+
 import type { Asset } from "@/lib/basins"
 import { FileDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -13,6 +15,33 @@ const MAPPING: Record<
   CDP: { datapoint: "W1.2b", description: "Water-related risks at facility level" },
 }
 
+function downloadJson(asset: Asset) {
+  const payload = {
+    assetId: asset.id,
+    assetName: asset.name,
+    basinId: asset.basinId,
+    score: asset.score,
+    status: asset.status,
+    exposureUsdM: asset.exposureUsdM,
+    methodology: "bhs-v0.4.2",
+    generatedAt: new Date().toISOString(),
+    galileoCertified: asset.galileo?.enhanced ?? false,
+    frameworks: asset.frameworks.map((f) => ({
+      framework: f,
+      datapoint: MAPPING[f].datapoint,
+      description: MAPPING[f].description,
+      evidenceSource: "BasinPulse Sentinel-2 / ERA5 composite score",
+    })),
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `basinpulse-${asset.id}-disclosure.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export function FrameworkExport({ asset }: { asset: Asset }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -23,7 +52,7 @@ export function FrameworkExport({ asset }: { asset: Asset }) {
             Pre-filled rows for each applicable framework
           </div>
         </div>
-        <Button size="sm" variant="outline">
+        <Button size="sm" variant="outline" onClick={() => downloadJson(asset)}>
           <FileDown className="mr-1.5 h-3.5 w-3.5" />
           Download all
         </Button>

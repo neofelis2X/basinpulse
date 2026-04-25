@@ -4,10 +4,16 @@ import { BASINS } from "@/lib/basins"
 import { RagPill } from "@/components/rag-pill"
 import { SatelliteImage } from "@/components/satellite-image"
 
+const STATUS_ORDER = { red: 0, amber: 1, green: 2 }
+
+const SORTED_BASINS = [...BASINS].sort(
+  (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.score - b.score,
+)
+
 export function BasinGrid() {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {BASINS.map((b) => (
+      {SORTED_BASINS.map((b) => (
         <Link
           key={b.id}
           href={`/basin/${b.id}`}

@@ -1,5 +1,5 @@
 import type { Asset } from "@/lib/basins"
-import { Hash, GitCommitVertical, FileCheck2, Lock } from "lucide-react"
+import { Hash, GitCommitVertical, FileCheck2, Lock, Satellite } from "lucide-react"
 
 /**
  * Renders the lineage that an external auditor would replay:
@@ -58,6 +58,22 @@ export function AuditTrail({ asset }: { asset: Asset }) {
       body: <>Run signature stored alongside the score; matches the public methodology registry.</>,
       code: `run=${shortHash(seed, "run")} · at=${computedAt}`,
     },
+    ...(asset.galileo?.enhanced
+      ? [
+          {
+            icon: Satellite,
+            title: "Galileo / EGNOS positioning",
+            body: (
+              <>
+                Asset coordinates certified via EGNOS-augmented Galileo. Sub-meter accuracy
+                enables precise pixel-level evalscript clipping and unambiguous HydroBASIN
+                attribution across supply-chain boundaries.
+              </>
+            ),
+            code: `accuracy=${asset.galileo.positionAccuracyM}m · certified=${asset.galileo.certifiedAt}`,
+          },
+        ]
+      : []),
   ]
 
   return (

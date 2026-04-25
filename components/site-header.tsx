@@ -19,11 +19,11 @@ export function SiteHeader() {
           <Link href="/portfolio" className="hover:text-foreground">
             Portfolio
           </Link>
+          <Link href="/compare" className="hover:text-foreground">
+            Compare
+          </Link>
           <Link href="/#methodology" className="hover:text-foreground">
             Methodology
-          </Link>
-          <Link href="/#regulations" className="hover:text-foreground">
-            Regulations
           </Link>
           <Link href="/#data" className="hover:text-foreground">
             Data
@@ -31,7 +31,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-            <Link href="/portfolio">Sign in</Link>
+            <Link href="/onboard">Add supply chain</Link>
           </Button>
           <Button size="sm" asChild>
             <Link href="/portfolio">Open dashboard</Link>

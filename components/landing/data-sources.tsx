@@ -1,10 +1,11 @@
 const SOURCES = [
-  { name: "Sentinel-2 MSI", res: "10–60 m", cad: "5-day", use: "Optical indices: NDWI, NDVI, MNDWI, NDMI, turbidity" },
-  { name: "Sentinel-1 SAR", res: "10 m", cad: "6-day", use: "All-weather flood extent and surface-water mapping" },
-  { name: "Sentinel-3 OLCI", res: "300 m", cad: "1.5-day", use: "Chlorophyll-a, lake-water quality, temperature" },
+  { name: "Sentinel-2 MSI", res: "10–60 m", cad: "5-day", use: "NDWI, NDVI, MNDWI, NDMI, turbidity (Nechad), Chl-a proxy (B05/B04)" },
+  { name: "Sentinel-1 SAR", res: "10 m", cad: "6-day", use: "All-weather flood extent, soil-moisture proxy, cloud-penetrating coverage" },
+  { name: "Copernicus ERA5 / CDS", res: "~9 km", cad: "Monthly", use: "Precipitation anomaly percentile vs. 1981–2010 climatology baseline" },
+  { name: "Galileo / EGNOS", res: "Sub-metre", cad: "Continuous", use: "Certified asset geolocation for precise evalscript clipping and basin attribution" },
+  { name: "Sentinel-3 OLCI", res: "300 m", cad: "1.5-day", use: "Chlorophyll-a, lake-water quality, surface temperature" },
   { name: "Sentinel-5P TROPOMI", res: "5.5 km", cad: "Daily", use: "NO₂, CH₄ — agricultural and industrial pressure overlay" },
   { name: "Landsat 8/9 OLI", res: "30 m", cad: "8–16 day", use: "Long-term continuity baseline back to 2013" },
-  { name: "GEOGloWS streamflow", res: "Reach", cad: "Daily", use: "Modelled discharge for low-flow / high-flow flagging" },
 ]
 
 export function DataSources() {

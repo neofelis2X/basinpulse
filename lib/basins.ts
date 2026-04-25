@@ -46,6 +46,8 @@ export type Asset = {
   status: RagStatus
   /** Latest health score 0-100. */
   score: number
+  /** Galileo/EGNOS positioning metadata — present when asset coordinates are EGNOS-certified. */
+  galileo?: { enhanced: boolean; positionAccuracyM: number; certifiedAt: string }
 }
 
 export type Basin = {
@@ -325,6 +327,62 @@ export const BASINS: Basin[] = [
         frameworks: ["TNFD", "CSRD"],
         status: "green",
         score: 76,
+      },
+    ],
+  },
+  {
+    id: "donana",
+    name: "Doñana / Huelva Basin",
+    region: "Southern Europe",
+    countries: ["ES"],
+    bbox: [-7.2, 36.7, -6.0, 37.7],
+    center: [-6.5, 37.1],
+    areaKm2: 54_252,
+    populationM: 0.5,
+    score: 38,
+    status: "red",
+    trend: -7,
+    assetCount: 2,
+    subIndices: [
+      { key: "quantity", label: "Water quantity", score: 29, trend: -10, description: "NDWI declining sharply; aquifer overabstraction for berry irrigation driving surface-water loss. Marismas wetlands at historic low extent." },
+      { key: "quality", label: "Water quality", score: 44, trend: -5, description: "Elevated turbidity and algal-bloom signals in the Guadalquivir estuary. Nitrate and pesticide runoff detected via spectral anomalies." },
+      { key: "habitat", label: "Riparian habitat", score: 42, trend: -8, description: "Riparian NDVI in severe decline; marsh shrinkage confirmed by multi-year Sentinel-2 analysis. Critical for migratory waterbirds." },
+      { key: "withdrawal", label: "Withdrawal pressure", score: 22, trend: -12, description: "Illegal and semi-legal irrigation wells exceeding sanctioned volumes. Strawberry and blueberry expansion accelerating demand." },
+      { key: "regulatory", label: "Regulatory alignment", score: 51, trend: -3, description: "UNESCO World Heritage site under threat; EU infringement proceedings active. CSRD exposure high for berry-sourcing retailers." },
+    ],
+    signals: [
+      { kind: "drought", summary: "Surface water extent at 30-year low — Marismas marshes 62% below baseline.", date: "2025-07-22" },
+      { kind: "pollution", summary: "Algal bloom detected in Guadalquivir estuary; elevated chlorophyll-a proxy.", date: "2025-08-05" },
+      { kind: "regulatory", summary: "EU formal notice issued over aquifer overabstraction in Doñana protected zone.", date: "2025-06-18" },
+    ],
+    assets: [
+      {
+        id: "huelva-berry-farms",
+        name: "Huelva Berry Sourcing Region",
+        type: "agriculture",
+        basinId: "donana",
+        operator: "Multiple EU Retail Suppliers",
+        bbox: [-6.95, 37.10, -6.60, 37.45],
+        center: [-6.78, 37.28],
+        exposureUsdM: 340,
+        frameworks: ["CSRD", "CSDDD", "SBTN", "TNFD"],
+        status: "red",
+        score: 31,
+        galileo: { enhanced: true, positionAccuracyM: 0.4, certifiedAt: "2025-07-01T00:00:00Z" },
+      },
+      {
+        id: "donana-wetland-station",
+        name: "Doñana National Park — Wetland Monitor",
+        type: "agriculture",
+        basinId: "donana",
+        operator: "Estación Biológica de Doñana (CSIC)",
+        bbox: [-6.53, 36.88, -6.40, 37.02],
+        center: [-6.46, 36.95],
+        exposureUsdM: 15,
+        frameworks: ["TNFD", "SBTN"],
+        status: "red",
+        score: 42,
+        galileo: { enhanced: true, positionAccuracyM: 0.2, certifiedAt: "2025-06-15T00:00:00Z" },
       },
     ],
   },

@@ -164,13 +164,33 @@ export function IndexTimeseries({
  * Deterministic plausible time-series for demo mode.
  * Uses a seeded PRNG so each (index, id) renders the same curve every time.
  */
+// Basin-specific overrides — tell a story rather than random noise.
+const BASIN_OVERRIDES: Partial<Record<string, Partial<Record<Index, { center: number; amp: number; trend: number }>>>> = {
+  donana: {
+    ndwi: { center: 0.06, amp: 0.10, trend: -0.18 }, // sharp decline: aquifer overabstraction
+    ndvi: { center: 0.32, amp: 0.10, trend: -0.12 }, // riparian degradation
+    ndmi: { center: 0.08, amp: 0.08, trend: -0.10 }, // drying soils
+  },
+  "murray-darling": {
+    ndwi: { center: 0.08, amp: 0.14, trend: -0.10 },
+    ndvi: { center: 0.38, amp: 0.14, trend: -0.06 },
+    ndmi: { center: 0.14, amp: 0.10, trend: -0.07 },
+  },
+  colorado: {
+    ndwi: { center: 0.04, amp: 0.12, trend: -0.14 },
+    ndvi: { center: 0.28, amp: 0.12, trend: -0.08 },
+    ndmi: { center: 0.10, amp: 0.09, trend: -0.09 },
+  },
+}
+
 function syntheticSeries(index: Index, seed: string): Point[] {
   const baseline: Record<Index, { center: number; amp: number; trend: number }> = {
     ndwi: { center: 0.18, amp: 0.22, trend: -0.04 },
     ndvi: { center: 0.55, amp: 0.18, trend: -0.02 },
     ndmi: { center: 0.32, amp: 0.16, trend: -0.03 },
   }
-  const cfg = baseline[index]
+  const overrides = BASIN_OVERRIDES[seed]?.[index]
+  const cfg = overrides ? { ...baseline[index], ...overrides } : baseline[index]
   const rng = mulberry32(hash(`${index}:${seed}`))
   const points: Point[] = []
   const today = new Date()

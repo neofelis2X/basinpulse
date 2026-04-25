@@ -5,25 +5,25 @@ const STEPS = [
     icon: Layers,
     step: "01",
     title: "Ingest",
-    body: "Sentinel-1 SAR, Sentinel-2 multispectral, Sentinel-3 OLCI/SLSTR and Sentinel-5P trace gases ingested via the Copernicus Data Space Ecosystem STAC catalogue.",
+    body: "Sentinel-2 multispectral and Sentinel-1 SAR ingested via CDSE STAC. ERA5 precipitation reanalysis from the Copernicus Climate Data Store. Asset coordinates certified via Galileo / EGNOS for sub-metre basin attribution.",
   },
   {
     icon: Cpu,
     step: "02",
     title: "Compute",
-    body: "Versioned evalscripts derive NDWI, MNDWI, NDVI, NDMI, turbidity (Nechad), chlorophyll-a (OC4) and surface-temperature anomalies at native 10–60 m resolution.",
+    body: "Versioned evalscripts derive NDWI, MNDWI, NDVI, NDMI, turbidity (Nechad B04), and Chl-a proxy (B05/B04 red-edge ratio) at native 10–60 m resolution. ERA5 precipitation is converted to a percentile vs. the 1981–2010 climatology baseline.",
   },
   {
     icon: Workflow,
     step: "03",
     title: "Score",
-    body: "Sub-indices (Quantity, Quality, Habitat, Withdrawal, Regulatory) are weighted per HydroBASIN with locally-calibrated thresholds and rolled up into a 0–100 Basin Health Score.",
+    body: "Three satellite-derived sub-scores — Quantity (NDWI + soil moisture + precipitation), Quality (turbidity + Chl-a + spectral clarity), Habitat (riparian NDVI + land-cover change + deforestation) — are weighted and rolled up into a 0–100 Basin Health Score with a Red / Amber / Green status.",
   },
   {
     icon: FileSearch,
     step: "04",
     title: "Disclose",
-    body: "Outputs render as ESRS E3 datapoints, TNFD LEAP evidence, SBTN target inputs and CDP responses — every cell links back to its source scenes and evalscript hashes.",
+    body: "Outputs render as ESRS E3 datapoints, TNFD LEAP evidence, SBTN freshwater target inputs, and CDP responses — every figure links back to its source scenes, evalscript hashes, and Galileo-certified asset coordinates.",
   },
 ]
 

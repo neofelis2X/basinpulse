@@ -45,31 +45,31 @@ export function Hero() {
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-primary/5">
             <div className="flex items-center justify-between border-b border-border/70 bg-muted/40 px-4 py-2.5">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="font-mono text-foreground">basin/rhine</span>
+                <span className="font-mono text-foreground">basin/donana</span>
                 <span className="text-border">/</span>
                 <span>last 90 days</span>
                 <span className="text-border">/</span>
                 <span>NDWI</span>
               </div>
               <div className="hidden items-center gap-2 sm:flex">
-                <RagPill status="amber" size="sm" />
-                <span className="font-mono text-xs text-muted-foreground">BHS&nbsp;71</span>
+                <RagPill status="red" size="sm" />
+                <span className="font-mono text-xs text-muted-foreground">BHS&nbsp;38</span>
               </div>
             </div>
             <SatelliteImage
-              basinId="rhine"
+              basinId="donana"
               layer="ndwi"
               width={1400}
               height={620}
               cloudCover={25}
-              alt="Sentinel-2 NDWI of the Rhine basin"
+              alt="Sentinel-2 NDWI of the Doñana / Huelva Basin — critical water stress"
               aspectClassName="aspect-[16/7]"
               className="rounded-none border-0"
             />
             <div className="grid grid-cols-3 divide-x divide-border border-t border-border/70 text-sm">
-              <Stat label="Quantity" value="64" delta="-6" status="amber" />
-              <Stat label="Quality" value="78" delta="+1" status="green" />
-              <Stat label="Habitat" value="74" delta="-2" status="amber" />
+              <Stat label="Quantity" value="29" delta="-10" status="red" />
+              <Stat label="Quality" value="44" delta="-5" status="red" />
+              <Stat label="Habitat" value="42" delta="-8" status="red" />
             </div>
           </div>
           <div className="pointer-events-none absolute -bottom-6 -right-6 hidden rounded-lg border border-border bg-card p-3 shadow-lg md:block">

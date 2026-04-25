@@ -444,3 +444,48 @@ function evaluatePixel(s){
   const ndmi = (s.B08 - s.B11) / (s.B08 + s.B11);
   return { ndmi: [ndmi], dataMask: [s.dataMask] };
 }`
+
+/**
+ * Turbidity proxy evalscript — Nechad 2010 simplified.
+ *
+ * Uses B04 (Red, 665 nm) mean reflectance as a proxy for Total Suspended Matter.
+ * Output is raw B04 reflectance (0–1); caller normalises to 0–100 quality score.
+ * Higher B04 → more turbid / more suspended sediment.
+ */
+export const STATS_EVALSCRIPT_TURBIDITY = `//VERSION=3
+function setup() {
+  return {
+    input: [{ bands: ["B04","dataMask"] }],
+    output: [
+      { id: "turbidity", bands: 1, sampleType: "FLOAT32" },
+      { id: "dataMask", bands: 1 }
+    ]
+  };
+}
+function evaluatePixel(s){
+  // Return raw B04 reflectance; Nechad TSM = A * rw / (1 - rw/C) + B
+  // with A=610.94, C=0.2324, B=0.2115 for 665 nm (applied in scoring layer).
+  return { turbidity: [s.B04], dataMask: [s.dataMask] };
+}`
+
+/**
+ * Chlorophyll-a proxy evalscript — red-edge ratio (B05/B04).
+ *
+ * B05 (705 nm) is sensitive to chlorophyll absorption; B04 (665 nm) is the
+ * red reference. Ratio > 1.5 indicates elevated phytoplankton; > 2.5 suggests
+ * algal bloom conditions. Output is the ratio value for the scoring layer.
+ */
+export const STATS_EVALSCRIPT_CHLA_PROXY = `//VERSION=3
+function setup() {
+  return {
+    input: [{ bands: ["B04","B05","dataMask"] }],
+    output: [
+      { id: "chla", bands: 1, sampleType: "FLOAT32" },
+      { id: "dataMask", bands: 1 }
+    ]
+  };
+}
+function evaluatePixel(s){
+  const ratio = s.B04 > 0.001 ? s.B05 / s.B04 : 0;
+  return { chla: [ratio], dataMask: [s.dataMask] };
+}`

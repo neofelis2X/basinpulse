@@ -1,7 +1,13 @@
 import type { SubIndex } from "@/lib/basins"
 import { scoreToStatus } from "@/lib/basins"
 import { RagPill } from "@/components/rag-pill"
-import { ArrowDown, ArrowUp, Minus } from "lucide-react"
+import { ArrowDown, ArrowUp, Minus, Satellite } from "lucide-react"
+
+const SATELLITE_SOURCES: Partial<Record<SubIndex["key"], string>> = {
+  quantity: "Sentinel-2 NDWI · Sentinel-2 NDMI · ERA5 precipitation",
+  quality:  "Sentinel-2 B04 turbidity · B05/B04 Chl-a proxy · NDWI−MNDWI clarity",
+  habitat:  "Sentinel-2 NDVI riparian · land cover change · deforestation proxy",
+}
 
 export function SubIndicesGrid({ items }: { items: SubIndex[] }) {
   return (
@@ -12,8 +18,17 @@ export function SubIndicesGrid({ items }: { items: SubIndex[] }) {
           <div key={s.key} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
                   {s.label}
+                  {SATELLITE_SOURCES[s.key] && (
+                    <span
+                      title={`Data sources: ${SATELLITE_SOURCES[s.key]}`}
+                      className="inline-flex items-center gap-0.5 rounded bg-primary/10 px-1 py-0.5 text-[9px] font-medium text-primary normal-case tracking-normal cursor-default"
+                    >
+                      <Satellite className="h-2.5 w-2.5" />
+                      EO
+                    </span>
+                  )}
                 </div>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="text-3xl font-semibold tracking-tight tabular-nums">{s.score}</span>
