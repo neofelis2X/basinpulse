@@ -23,7 +23,8 @@ export type SubIndex = {
   key: "quantity" | "quality" | "habitat" | "withdrawal" | "regulatory"
   label: string
   score: number // 0-100
-  trend: number // delta vs. prior period (percentage points)
+  /** Sub-index score change (pts). Live: recent − early satellite windows; baseline-only: habitat uses NDVI Δ proxy, quantity/quality 0. */
+  trend: number
   description: string
 }
 
@@ -68,7 +69,7 @@ export type Basin = {
   score: number
   /** RAG derived from score thresholds. */
   status: RagStatus
-  /** 12-month trend in BHS. */
+  /** Weighted net BHS trend (pts) from sub-indices; live scores use composite of windowed satellite deltas. */
   trend: number
   /** Number of customer assets exposed. */
   assetCount: number

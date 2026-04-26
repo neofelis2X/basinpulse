@@ -204,7 +204,7 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
               )
             })}
             <CompareRow
-              label="12-month trend"
+              label="Net BHS trend (pts)"
               a={<TrendBadge value={basins[0].trend} />}
               b={<TrendBadge value={basins[1].trend} />}
             />

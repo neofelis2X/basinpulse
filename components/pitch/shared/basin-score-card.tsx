@@ -51,7 +51,7 @@ export function BasinScoreCard({ basin }: { basin: Basin }) {
             <div>
               <div className="text-muted-foreground">Trend</div>
               <div className={`font-semibold ${basin.trend < 0 ? "text-[var(--rag-red)]" : "text-[var(--rag-green)]"}`}>
-                {basin.trend > 0 ? "+" : ""}{basin.trend} pts/yr
+                {basin.trend > 0 ? "+" : ""}{basin.trend} net pts
               </div>
             </div>
           </div>

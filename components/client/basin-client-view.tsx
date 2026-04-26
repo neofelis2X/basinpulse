@@ -267,8 +267,11 @@ function HealthPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScore
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: sc, flexShrink: 0 }} />
               {RAG_LABEL[basin.status]}
             </span>
-            <span style={{ fontSize: 11, color: basin.trend < 0 ? "#ef4444" : "#10b981" }}>
-              {basin.trend > 0 ? "▲" : basin.trend < 0 ? "▼" : "→"} {basin.trend > 0 ? "+" : ""}{basin.trend} pts vs 12mo
+            <span
+              style={{ fontSize: 11, color: basin.trend < 0 ? "#ef4444" : "#10b981" }}
+              title="Weighted net change (pts) from Quantity, Habitat, and Quality sub-index trends. Live: recent vs early Sentinel-2 windows; baseline-only: mostly habitat NDVI Δ."
+            >
+              {basin.trend > 0 ? "▲" : basin.trend < 0 ? "▼" : "→"} {basin.trend > 0 ? "+" : ""}{basin.trend} net trend pts
             </span>
           </div>
         </div>
@@ -359,7 +362,7 @@ function buildFrameworks(basin: Basin) {
       detail: `${isRed || isAmber ? "Mandatory" : "Standard"} E3-4 disclosure triggered`,
       items: [
         { ok: true        as Ok, t: `E3-4a Water stress flag — BHS ${basin.score}/100 (${basin.status}); ${isRed || isAmber ? "water-stressed area confirmed" : "below stress threshold"}`,   source: "NDWI · Sentinel-2" },
-        { ok: true        as Ok, t: `E3-4b Quantity trajectory — ${basin.trend > 0 ? "+" : ""}${basin.trend} pts / 12 mo; ERA5 precip percentile included`,                                   source: "NDWI, NDMI · S2 + ERA5" },
+        { ok: true        as Ok, t: `E3-4b BHS net trend — ${basin.trend > 0 ? "+" : ""}${basin.trend} pts (weighted sub-indices); ERA5 precip in quantity where configured`, source: "NDWI, NDMI · S2 + ERA5" },
         { ok: (qual >= 45) as Ok, t: qual < 45 ? `⚠ E3-4c Quality — turbidity / Chl-a breach (${qual}/100); elevated in monitoring window`     : `E3-4c Quality — within range (${qual}/100)`,                source: "B04/B05 ratio · Sentinel-2" },
         { ok: (!declining) as Ok, t: declining ? "⚠ E3-2 Action plan required — BHS declining > 5 pts/yr; escalation recommended"               : "E3-2 Trend stable — action plan not escalated",              source: "BHS composite · all sources" },
         { ok: false       as Ok, t: "E3-5 Water discharge quality — in-situ lab data not yet linked; client upload required",                                                                  source: "Required: client upload" },

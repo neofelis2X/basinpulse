@@ -87,11 +87,10 @@ function quantityScore(inp: SatelliteInputs): ComputedSubScore {
   const precipScore = clamp(100 - Math.abs(inp.precipPercentile - 50) * 2, 0, 100)
 
   const score = round1(0.50 * ndwiScore + 0.30 * ndmiScore + 0.20 * precipScore)
-  const trend = round1(anomalyRatio * -20) // negative anomaly → negative trend
 
   return {
     score,
-    trend,
+    trend: 0,
     inputs: [
       `NDWI ${inp.ndwiMean.toFixed(3)} (baseline ${inp.ndwiBaseline.toFixed(3)}) → ${ndwiScore.toFixed(0)}/100`,
       `NDMI ${inp.ndmiMean.toFixed(3)} → ${ndmiScore.toFixed(0)}/100`,
@@ -154,12 +153,10 @@ function habitatScore(inp: SatelliteInputs): ComputedSubScore {
                       :              clamp(linearMap(bpct, 20, 40, 10,  0), 0, 100)
 
   const score = round1(0.50 * ndviScore + 0.30 * trendScore + 0.20 * deforestScore)
-  // Trend in score-points: scale NDVI delta so −0.20 ≈ −10 pts, +0.20 ≈ +10 pts
-  const trend = round1(inp.ndviDelta3yr * 50)
 
   return {
     score,
-    trend,
+    trend: 0,
     inputs: [
       `Riparian NDVI ${inp.ndviRiparianMean.toFixed(3)} → ${ndviScore.toFixed(0)}/100`,
       `3-yr NDVI Δ ${inp.ndviDelta3yr >= 0 ? "+" : ""}${inp.ndviDelta3yr.toFixed(3)} → ${trendScore.toFixed(0)}/100 (stable=60)`,
@@ -188,10 +185,70 @@ function bhsStatus(score: number, mode: ScoringMode): "green" | "amber" | "red" 
 // Main entry point
 // ---------------------------------------------------------------------------
 
-export function computeBHS(inputs: SatelliteInputs, mode: ScoringMode = "hackathon"): ComputedBHS {
-  const quantity = quantityScore(inputs)
-  const quality = qualityScore(inputs)
-  const habitat = habitatScore(inputs)
+export type ComputeBHSOptions = {
+  /**
+   * When set (e.g. early vs recent satellite windows), sub-index trends are
+   * score deltas (recent − prior) so positive always means improving.
+   */
+  priorInputs?: SatelliteInputs
+}
+
+function applySubScoreTrends(
+  current: { quantity: ComputedSubScore; quality: ComputedSubScore; habitat: ComputedSubScore },
+  priorInputs: SatelliteInputs | undefined,
+  inputs: SatelliteInputs,
+): { quantity: ComputedSubScore; quality: ComputedSubScore; habitat: ComputedSubScore } {
+  if (priorInputs) {
+    const q0 = quantityScore(priorInputs)
+    const ql0 = qualityScore(priorInputs)
+    const h0 = habitatScore(priorInputs)
+    return {
+      quantity: { ...current.quantity, trend: round1(current.quantity.score - q0.score) },
+      quality: { ...current.quality, trend: round1(current.quality.score - ql0.score) },
+      habitat: { ...current.habitat, trend: round1(current.habitat.score - h0.score) },
+    }
+  }
+  return {
+    quantity: { ...current.quantity, trend: 0 },
+    quality: { ...current.quality, trend: 0 },
+    habitat: {
+      ...current.habitat,
+      trend: round1(inputs.ndviDelta3yr * 50),
+    },
+  }
+}
+
+/** Weighted net change in BHS (pts) from sub-index trends; matches `computeBHS` mode weights. */
+export function compositeBHSTrend(computed: ComputedBHS): number {
+  if (computed.mode === "hackathon") {
+    return round1(
+      computed.quantity.trend * 0.45 +
+      computed.habitat.trend * 0.35 +
+      computed.quality.trend * 0.20,
+    )
+  }
+  return round1(
+    computed.quantity.trend * 0.30 +
+    computed.quality.trend * 0.25 +
+    computed.habitat.trend * 0.20 +
+    (computed.withdrawal?.trend ?? 0) * 0.15 +
+    (computed.regulatory?.trend ?? 0) * 0.10,
+  )
+}
+
+export function computeBHS(
+  inputs: SatelliteInputs,
+  mode: ScoringMode = "hackathon",
+  opts?: ComputeBHSOptions,
+): ComputedBHS {
+  let quantity = quantityScore(inputs)
+  let quality = qualityScore(inputs)
+  let habitat = habitatScore(inputs)
+  ;({ quantity, quality, habitat } = applySubScoreTrends(
+    { quantity, quality, habitat },
+    opts?.priorInputs,
+    inputs,
+  ))
 
   let bhs: number
   let withdrawal: ComputedSubScore | undefined

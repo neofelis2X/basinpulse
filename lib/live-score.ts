@@ -8,12 +8,13 @@ import {
 import { getBasin, type RagStatus, type SubIndex } from "@/lib/basins"
 import {
   computeBHS,
+  compositeBHSTrend,
   getDemoInputs,
   type ComputedBHS,
   type SatelliteInputs,
 } from "@/lib/score"
 
-export const METHODOLOGY_VERSION = "bhs-v0.4.2"
+export const METHODOLOGY_VERSION = "bhs-v0.5.0"
 
 export type SourceStateStatus =
   | "live"
@@ -164,6 +165,7 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
 
   let sourceMode: LiveScoreMode = "demo_constants"
   let inputs: SatelliteInputs = demoInputs
+  let priorInputs: SatelliteInputs | undefined
   let qualitySeries: QualitySeriesPoint[] = []
   let sentinel2State: SourceState = {
     status: "not_configured",
@@ -183,7 +185,7 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
         maxCloudCoverage: 40,
         resolutionMeters,
       })
-      inputs = aggregateStatsToInputs(stats, demoInputs)
+      ;({ current: inputs, prior: priorInputs } = aggregateStatsToInputPair(stats, demoInputs))
       qualitySeries = statsToQualitySeries(stats)
       sourceMode = "live_cdse"
       sentinel2State = {
@@ -204,12 +206,12 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
   }
 
   const scenes = await loadScenes(basin.bbox, dateRange, partialFailures)
-  const score = computeBHS(inputs, "hackathon")
+  const score = computeBHS(inputs, "hackathon", { priorInputs })
   const subIndices = toSubIndices(score, basin.subIndices)
   const headline = {
     score: score.bhs,
     status: score.status,
-    trend: score.quantity.trend,
+    trend: compositeBHSTrend(score),
   }
 
   return {
@@ -279,27 +281,47 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
   }
 }
 
-function aggregateStatsToInputs(stats: StatsResponse, fallback: SatelliteInputs): SatelliteInputs {
-  const ndwiRecent = averageOutput(stats, "ndwi", { lastIntervals: 6 }) ?? fallback.ndwiMean
+/** Early vs recent ~6×30d windows over the stats series; trends = sub-score Δ (recent − early). */
+function aggregateStatsToInputPair(
+  stats: StatsResponse,
+  fallback: SatelliteInputs,
+): { current: SatelliteInputs; prior: SatelliteInputs } {
   const ndwiBaseline = averageOutput(stats, "ndwi") ?? fallback.ndwiBaseline
-  const ndmiMean = averageOutput(stats, "ndmi", { lastIntervals: 6 }) ?? fallback.ndmiMean
-  const b04Mean = averageOutput(stats, "turbidity", { lastIntervals: 6 }) ?? fallback.b04Mean
-  const b05b04Ratio = averageOutput(stats, "chla", { lastIntervals: 6 }) ?? fallback.b05b04Ratio
   const ndviRecent = averageOutput(stats, "ndvi", { lastIntervals: 6 }) ?? fallback.ndviRiparianMean
   const ndviOld = averageOutput(stats, "ndvi", { firstIntervals: 6 }) ?? ndviRecent
-  const mndwiRecent = averageOutput(stats, "mndwi", { lastIntervals: 6 }) ?? ndwiRecent
-  const barePixelFraction = averageOutput(stats, "bare", { lastIntervals: 6 }) ?? fallback.barePixelFraction
+  const ndviDelta3yr = round4(ndviRecent - ndviOld)
+
+  const current = statsSliceToInputs(stats, fallback, { lastIntervals: 6 }, ndwiBaseline, ndviDelta3yr)
+  const prior = statsSliceToInputs(stats, fallback, { firstIntervals: 6 }, ndwiBaseline, 0)
+
+  return { current, prior }
+}
+
+function statsSliceToInputs(
+  stats: StatsResponse,
+  fallback: SatelliteInputs,
+  intervalOpts: { firstIntervals?: number; lastIntervals?: number },
+  ndwiBaseline: number,
+  ndviDelta3yr: number,
+): SatelliteInputs {
+  const ndwiMean = averageOutput(stats, "ndwi", intervalOpts) ?? fallback.ndwiMean
+  const ndmiMean = averageOutput(stats, "ndmi", intervalOpts) ?? fallback.ndmiMean
+  const b04Mean = averageOutput(stats, "turbidity", intervalOpts) ?? fallback.b04Mean
+  const b05b04Ratio = averageOutput(stats, "chla", intervalOpts) ?? fallback.b05b04Ratio
+  const ndvi = averageOutput(stats, "ndvi", intervalOpts) ?? fallback.ndviRiparianMean
+  const mndwi = averageOutput(stats, "mndwi", intervalOpts) ?? ndwiMean
+  const barePixelFraction = averageOutput(stats, "bare", intervalOpts) ?? fallback.barePixelFraction
 
   return {
     ...fallback,
-    ndwiMean: round4(ndwiRecent),
+    ndwiMean: round4(ndwiMean),
     ndwiBaseline: round4(ndwiBaseline),
     ndmiMean: round4(ndmiMean),
     b04Mean: round4(b04Mean),
     b05b04Ratio: round4(b05b04Ratio),
-    ndwiMndwiDiff: round4(Math.abs(ndwiRecent - mndwiRecent)),
-    ndviRiparianMean: round4(ndviRecent),
-    ndviDelta3yr: round4(ndviRecent - ndviOld),
+    ndwiMndwiDiff: round4(Math.abs(ndwiMean - mndwi)),
+    ndviRiparianMean: round4(ndvi),
+    ndviDelta3yr,
     barePixelFraction: round4(barePixelFraction),
   }
 }

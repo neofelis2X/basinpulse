@@ -1,6 +1,7 @@
 import { BASINS, getBasin, type SubIndex } from "@/lib/basins"
 import {
   computeBHS,
+  compositeBHSTrend,
   getDemoInputs,
   type ComputedBHS,
   type SatelliteInputs,
@@ -56,7 +57,7 @@ export function buildScoreSnapshot(
     headline: {
       score: score.bhs,
       status: score.status,
-      trend: score.quantity.trend,
+      trend: compositeBHSTrend(score),
     },
     subIndices: toSubIndices(score, basin.subIndices),
     inputs,
