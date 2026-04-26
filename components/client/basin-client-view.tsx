@@ -235,14 +235,26 @@ function EUPolicyPanel({ basin }: { basin: Basin }) {
 }
 
 function HealthPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScoreResponse }) {
-  const sub3 = basin.subIndices.filter(s => ["quantity","quality","habitat"].includes(s.key))
-  const sparkData: Record<string, number[]> = {
-    quantity: [78,76,72,70,68,65,62,60,62,60,58,56,58,sub3.find(s=>s.key==="quantity")?.score??58],
-    quality:  [62,64,66,68,70,68,70,72,71,73,71,72,71,72,sub3.find(s=>s.key==="quality")?.score??71],
-    habitat:  [70,69,68,67,66,65,65,64,64,63,63,62,62,63,sub3.find(s=>s.key==="habitat")?.score??63],
-  }
+  const activeSubIndices = liveScore?.subIndices ?? basin.subIndices
+  const sub3 = activeSubIndices.filter(s => ["quantity","quality","habitat"].includes(s.key))
+  const hist = liveScore?.historicalSubScores ?? []
+  const sparkData: Record<string, number[]> = hist.length >= 3
+    ? {
+        quantity: hist.map(h => h.quantity),
+        quality:  hist.map(h => h.quality),
+        habitat:  hist.map(h => h.habitat),
+      }
+    : {
+        quantity: [78,76,72,70,68,65,62,60,62,60,58,56,58,sub3.find(s=>s.key==="quantity")?.score??58],
+        quality:  [62,64,66,68,70,68,70,72,71,73,71,72,71,72,sub3.find(s=>s.key==="quality")?.score??71],
+        habitat:  [70,69,68,67,66,65,65,64,64,63,63,62,62,63,sub3.find(s=>s.key==="habitat")?.score??63],
+      }
+  const sparkLabel = hist.length >= 3 ? `${hist.length} intervals · 30d` : "15 months"
+  const displayScore  = liveScore?.headline.score  ?? basin.score
+  const displayStatus = liveScore?.headline.status ?? basin.status
+  const displayTrend  = liveScore?.headline.trend  ?? basin.trend
+  const sc = RAG_COLOR[displayStatus]
   const indicators = buildIndicators(basin.id, liveScore?.inputs)
-  const sc = RAG_COLOR[basin.status]
 
   return (
     <>
@@ -261,17 +273,14 @@ function HealthPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScore
           </div>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <span style={{ fontSize: 52, fontWeight: 700, lineHeight: 1, color: INK[1], fontVariantNumeric: "tabular-nums" }}>{basin.score}</span>
+          <span style={{ fontSize: 52, fontWeight: 700, lineHeight: 1, color: INK[1], fontVariantNumeric: "tabular-nums" }}>{displayScore}</span>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: sc + "18", border: `1px solid ${sc}44`, borderRadius: 999, padding: "2px 10px", fontSize: 10, fontWeight: 700, color: sc, letterSpacing: "0.06em" }}>
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: sc, flexShrink: 0 }} />
-              {RAG_LABEL[basin.status]}
+              {RAG_LABEL[displayStatus]}
             </span>
-            <span
-              style={{ fontSize: 11, color: basin.trend < 0 ? "#ef4444" : "#10b981" }}
-              title="Weighted net change (pts) from Quantity, Habitat, and Quality sub-index trends. Live: recent vs early Sentinel-2 windows; baseline-only: mostly habitat NDVI Δ."
-            >
-              {basin.trend > 0 ? "▲" : basin.trend < 0 ? "▼" : "→"} {basin.trend > 0 ? "+" : ""}{basin.trend} net trend pts
+            <span style={{ fontSize: 11, color: displayTrend < 0 ? "#ef4444" : "#10b981" }}>
+              {displayTrend > 0 ? "▲" : displayTrend < 0 ? "▼" : "→"} {displayTrend > 0 ? "+" : ""}{displayTrend} pts vs 12mo
             </span>
           </div>
         </div>
@@ -318,7 +327,7 @@ function HealthPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScore
 
       {/* Sparklines */}
       <div style={S.section}>
-        <div style={S.railH}><span>Sub-score trajectories</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>15 months</span></div>
+        <div style={S.railH}><span>Sub-score trajectories</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{sparkLabel}</span></div>
         {[
           { key: "quantity", label: "Quantity", color: "oklch(0.55 0.10 220)", fill: "oklch(0.55 0.10 220 / 0.10)" },
           { key: "quality",  label: "Quality",  color: "oklch(0.42 0.10 145)", fill: "oklch(0.42 0.10 145 / 0.10)" },
