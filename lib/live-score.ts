@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache"
 import {
   getStatistics,
   isCdseConfigured,
@@ -160,7 +161,7 @@ const EVALSCRIPT_HASH = shortHash(COMBINED_STATS_EVALSCRIPT)
 
 type StatsOutputKey = "ndwi" | "mndwi" | "ndmi" | "ndvi" | "turbidity" | "chla" | "bare"
 
-export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreResponse | null> {
+async function _computeLiveScore(basinId: string): Promise<LiveScoreResponse | null> {
   const basin = getBasin(basinId)
   const demoInputs = getDemoInputs(basinId)
   if (!basin || !demoInputs) return null
@@ -176,6 +177,8 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
   let priorInputs: SatelliteInputs | undefined
   let qualitySeries: QualitySeriesPoint[] = []
   let historicalSubScores: HistoricalSubScore[] = []
+  // Hoisted so aggregateStatsToInputs, statsToQualitySeries, and buildHistoricalSubScores
+  // can share the same API response inside the try block.
   let cdseStats: StatsResponse | null = null
   let sentinel2State: SourceState = {
     status: "not_configured",
@@ -292,6 +295,12 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
     weights: { quantity: 0.45, habitat: 0.35, quality: 0.2 },
   }
 }
+
+export const getLiveScoreForBasin = unstable_cache(
+  _computeLiveScore,
+  ["live-score-v1"],
+  { revalidate: 3600 },
+)
 
 /** Early vs recent ~6×30d windows over the stats series; trends = sub-score Δ (recent − early). */
 function aggregateStatsToInputPair(
