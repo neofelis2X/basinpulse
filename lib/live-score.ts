@@ -82,6 +82,13 @@ export type QualitySeriesPoint = {
   chla: number | null
 }
 
+export type HistoricalSubScore = {
+  date: string      // "YYYY-MM-DD" — interval start date
+  quantity: number  // 0-100
+  quality: number   // 0-100
+  habitat: number   // 0-100
+}
+
 export type LiveScoreResponse = {
   basinId: string
   score: ComputedBHS
@@ -106,6 +113,7 @@ export type LiveScoreResponse = {
   provenance: ScoreProvenance
   alerts: DerivedAlert[]
   qualitySeries: QualitySeriesPoint[]
+  historicalSubScores: HistoricalSubScore[]
   partialFailures: string[]
   weights: { quantity: 0.45; habitat: 0.35; quality: 0.2 }
 }
