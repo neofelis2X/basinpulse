@@ -380,15 +380,17 @@ function inputsForInterval(
   const bare  = readMean(row, "bare")   ?? fallback.barePixelFraction
   return {
     ...fallback,
-    ndwiMean:          ndwi,
+    ndwiMean:          round4(ndwi),
     ndwiBaseline:      fallback.ndwiBaseline,
-    ndmiMean:          ndmi,
-    b04Mean:           b04,
-    b05b04Ratio:       chla,
+    ndmiMean:          round4(ndmi),
+    b04Mean:           round4(b04),
+    b05b04Ratio:       round4(chla),
     ndwiMndwiDiff:     round4(Math.abs(ndwi - mndwi)),
-    ndviRiparianMean:  ndvi,
+    ndviRiparianMean:  round4(ndvi),
+    // Cannot compute a 3-year delta from a single 30d interval — carry forward
+    // the cross-interval baseline from aggregateStatsToInputs or the fallback.
     ndviDelta3yr:      fallback.ndviDelta3yr,
-    barePixelFraction: bare,
+    barePixelFraction: round4(bare),
   }
 }
 
@@ -397,7 +399,7 @@ function buildHistoricalSubScores(
   fallback: SatelliteInputs,
 ): HistoricalSubScore[] {
   return stats.data
-    .filter(row => (readMean(row, "ndwi") ?? null) !== null)
+    .filter(row => readMean(row, "ndwi") !== null)
     .map(row => {
       const inputs = inputsForInterval(row, fallback)
       const bhs = computeBHS(inputs, "hackathon")
