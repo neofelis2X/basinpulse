@@ -79,6 +79,7 @@ export function buildScoreSnapshot(
     },
     alerts: deriveSnapshotAlerts(basinId, inputs, score, generatedAt),
     qualitySeries: [],
+    historicalSubScores: [],
     partialFailures: [],
     weights: WEIGHTS,
     snapshot: {

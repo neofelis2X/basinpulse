@@ -175,6 +175,8 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
   let inputs: SatelliteInputs = demoInputs
   let priorInputs: SatelliteInputs | undefined
   let qualitySeries: QualitySeriesPoint[] = []
+  let historicalSubScores: HistoricalSubScore[] = []
+  let cdseStats: StatsResponse | null = null
   let sentinel2State: SourceState = {
     status: "not_configured",
     label: "Baseline inputs",
@@ -183,7 +185,7 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
 
   if (isCdseConfigured()) {
     try {
-      const stats = await getStatistics({
+      cdseStats = await getStatistics({
         bbox: basin.bbox,
         dateRange,
         aggregationInterval,
@@ -193,8 +195,9 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
         maxCloudCoverage: 40,
         resolutionMeters,
       })
-      ;({ current: inputs, prior: priorInputs } = aggregateStatsToInputPair(stats, demoInputs))
-      qualitySeries = statsToQualitySeries(stats)
+      ;({ current: inputs, prior: priorInputs } = aggregateStatsToInputPair(cdseStats, demoInputs))
+      qualitySeries = statsToQualitySeries(cdseStats)
+      historicalSubScores = buildHistoricalSubScores(cdseStats, demoInputs)
       sourceMode = "live_cdse"
       sentinel2State = {
         status: "live",
@@ -284,6 +287,7 @@ export async function getLiveScoreForBasin(basinId: string): Promise<LiveScoreRe
     },
     alerts: deriveAlerts(basinId, inputs, score, computedAt),
     qualitySeries,
+    historicalSubScores,
     partialFailures,
     weights: { quantity: 0.45, habitat: 0.35, quality: 0.2 },
   }

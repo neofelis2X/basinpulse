@@ -3,7 +3,7 @@ import { buildAllScoreSnapshots, type ScoreSnapshot, type ScoreSnapshotFile } fr
 
 export type { ScoreSnapshot, ScoreSnapshotFile } from "@/lib/score-snapshot-builder"
 
-const prepared = snapshotFile as ScoreSnapshotFile
+const prepared = snapshotFile as unknown as ScoreSnapshotFile
 const fallback = prepared.snapshots.length > 0 ? prepared : buildAllScoreSnapshots("1970-01-01T00:00:00.000Z")
 
 export function getAllScoreSnapshots(): ScoreSnapshot[] {
