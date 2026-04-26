@@ -367,6 +367,49 @@ function readMean(row: StatsResponse["data"][number], key: StatsOutputKey): numb
   return band && Number.isFinite(band.mean) ? round4(band.mean) : null
 }
 
+function inputsForInterval(
+  row: StatsResponse["data"][number],
+  fallback: SatelliteInputs,
+): SatelliteInputs {
+  const ndwi  = readMean(row, "ndwi")   ?? fallback.ndwiMean
+  const mndwi = readMean(row, "mndwi")  ?? ndwi
+  const ndmi  = readMean(row, "ndmi")   ?? fallback.ndmiMean
+  const ndvi  = readMean(row, "ndvi")   ?? fallback.ndviRiparianMean
+  const b04   = readMean(row, "turbidity") ?? fallback.b04Mean
+  const chla  = readMean(row, "chla")   ?? fallback.b05b04Ratio
+  const bare  = readMean(row, "bare")   ?? fallback.barePixelFraction
+  return {
+    ...fallback,
+    ndwiMean:          ndwi,
+    ndwiBaseline:      fallback.ndwiBaseline,
+    ndmiMean:          ndmi,
+    b04Mean:           b04,
+    b05b04Ratio:       chla,
+    ndwiMndwiDiff:     round4(Math.abs(ndwi - mndwi)),
+    ndviRiparianMean:  ndvi,
+    ndviDelta3yr:      fallback.ndviDelta3yr,
+    barePixelFraction: bare,
+  }
+}
+
+function buildHistoricalSubScores(
+  stats: StatsResponse,
+  fallback: SatelliteInputs,
+): HistoricalSubScore[] {
+  return stats.data
+    .filter(row => (readMean(row, "ndwi") ?? null) !== null)
+    .map(row => {
+      const inputs = inputsForInterval(row, fallback)
+      const bhs = computeBHS(inputs, "hackathon")
+      return {
+        date:     row.interval.from.slice(0, 10),
+        quantity: bhs.quantity.score,
+        quality:  bhs.quality.score,
+        habitat:  bhs.habitat.score,
+      }
+    })
+}
+
 function toSubIndices(score: ComputedBHS, staticItems: SubIndex[]): SubIndex[] {
   const existing = new Map(staticItems.map((item) => [item.key, item]))
   const computed: SubIndex[] = [
