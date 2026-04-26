@@ -14,7 +14,7 @@ export function Cta() {
                 Ready to see your portfolio through a satellite&apos;s eye?
               </h2>
               <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground md:text-base">
-                Open the live demo dashboard with the Rhine, Murray-Darling, Colorado, Indus, Mekong and
+                Open the live demo portfolio with the Rhine, Murray-Darling, Colorado, Indus, Mekong and
                 Amazon basins pre-loaded. Imagery is fetched in real time from the Copernicus Data Space
                 Ecosystem.
               </p>
@@ -22,7 +22,7 @@ export function Cta() {
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild>
                 <Link href="/portfolio">
-                  Open the dashboard
+                  Open the Portfolio
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

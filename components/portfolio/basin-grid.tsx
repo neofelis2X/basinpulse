@@ -36,7 +36,7 @@ export function BasinGrid({ scores = [] }: { scores?: LiveScoreResponse[] }) {
           key={b.id}
           className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-lg"
         >
-          <Link href={`/basin/${b.id}`} aria-label={`Open ${b.name} basin dashboard`}>
+          <Link href={`/basin/${b.id}`} aria-label={`Open ${b.name} Basin Dashboard`}>
             <SatelliteImage
               basinId={b.id}
               layer="true"

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import type { Basin } from "@/lib/basins"
 import { SatelliteImage } from "@/components/satellite-image"
 import { useLiveScoreAutoRefresh } from "@/components/live-score-auto-refresh"
@@ -764,9 +765,13 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
       <div className="flex min-h-[52px] shrink-0 flex-wrap items-center gap-y-2 px-4 py-2 lg:flex-nowrap lg:py-0" style={{ background: "#0d1b2a", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
         {/* Brand */}
         <div style={{ display: "flex", alignItems: "center", gap: 9, marginRight: 24 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 7, background: "rgba(255,255,255,0.10)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2"><path d="M12 2 L18 11 a6 6 0 1 1 -12 0 Z"/></svg>
-          </div>
+          <Image
+            src="/logo.svg"        // file in /public
+            alt="BasinPulse logo"
+            width={28}
+            height={28}
+            priority
+          />
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", letterSpacing: "-0.2px" }}>BasinPulse</div>
             <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.14em", color: "rgba(255,255,255,0.35)", textTransform: "uppercase" }}>Satellite Water Stewardship</div>
@@ -801,8 +806,7 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
         </div>
 
         {/* Nav links */}
-        <Link href={`/basin/${displayBasin.id}`} style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", textDecoration: "none", marginRight: 12 }}>Full dashboard ↗</Link>
-        <Link href="/portfolio" style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", textDecoration: "none" }}>Portfolio</Link>
+        <Link href={`/basin/${displayBasin.id}`} style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", textDecoration: "none", marginRight: 12 }}>Full Portfolio ↗</Link>
       </div>
 
       {/* ── Middle: map + right rail ── */}

@@ -26,7 +26,7 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button size="lg" asChild>
               <Link href="/portfolio">
-                Open the live dashboard
+                Open the live portfolio
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

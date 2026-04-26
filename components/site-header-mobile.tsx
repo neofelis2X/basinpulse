@@ -56,7 +56,7 @@ export function SiteHeaderMobile() {
             </Link>
             <Button asChild className="mt-1 w-full">
               <Link href="/portfolio" onClick={() => setOpen(false)}>
-                Open dashboard
+                Open Portfolio
               </Link>
             </Button>
           </nav>
