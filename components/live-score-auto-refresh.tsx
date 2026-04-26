@@ -35,7 +35,7 @@ export function useLiveScoreAutoRefresh({
     setIsRefreshing(true)
     const entry = cached ?? {}
     if (!entry.promise) {
-      entry.promise = fetch(`/api/score/${basinId}`, { cache: "no-store" })
+      entry.promise = fetch(`/api/score/${basinId}`)
         .then(async (res) => {
           if (!res.ok) throw new Error(`Score API ${res.status}`)
           const json = (await res.json()) as LiveScoreResponse

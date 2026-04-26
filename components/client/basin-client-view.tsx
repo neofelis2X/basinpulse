@@ -6,7 +6,7 @@ import type { Basin } from "@/lib/basins"
 import { SatelliteImage } from "@/components/satellite-image"
 import { useLiveScoreAutoRefresh } from "@/components/live-score-auto-refresh"
 import { getDemoInputs, type SatelliteInputs } from "@/lib/score"
-import { formatLiveScoreSourceLabel, type LiveScoreResponse } from "@/lib/live-score"
+import { formatLiveScoreSourceLabel, type LiveScoreResponse, type HistoricalSubScore } from "@/lib/live-score"
 import { DataStateBadge } from "@/components/data-state-badge"
 
 // ── types ──────────────────────────────────────────────────────────────────
@@ -101,7 +101,14 @@ function buildIndicators(basinId: string, inputs?: SatelliteInputs) {
   ]
 }
 
-function buildTrends(basinId: string, inputs?: SatelliteInputs) {
+function buildTrends(basinId: string, inputs?: SatelliteInputs, hist?: HistoricalSubScore[]) {
+  if (hist && hist.length >= 3) {
+    return [
+      { name: "Quantity score", vals: hist.map(h => h.quantity), unit: "score", color: "oklch(0.55 0.10 220)", src: "Sentinel-2 · 30d intervals" },
+      { name: "Habitat score",  vals: hist.map(h => h.habitat),  unit: "score", color: "oklch(0.42 0.10 145)", src: "Sentinel-2 · 30d intervals" },
+      { name: "Quality score",  vals: hist.map(h => h.quality),  unit: "score", color: "oklch(0.45 0.13 75)",  src: "Sentinel-2 · 30d intervals" },
+    ]
+  }
   const inp = inputs ?? getDemoInputs(basinId)
   if (!inp) return []
   const ramp = (a: number, b: number, n = 15) => Array.from({ length: n }, (_, i) => a + (b - a) * (i / (n - 1)))
@@ -529,14 +536,20 @@ function CompliancePanel({ basin }: { basin: Basin }) {
 // Panel: Trends
 // ══════════════════════════════════════════════════════════════════════════
 function TrendsPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScoreResponse }) {
-  const series = buildTrends(basin.id, liveScore?.inputs)
+  const hist = liveScore?.historicalSubScores
+  const series = buildTrends(basin.id, liveScore?.inputs, hist)
+  const isLive = (hist?.length ?? 0) >= 3
+  const dateLabel = isLive
+    ? `${hist![0].date} — ${hist![hist!.length - 1].date}`
+    : "Jan 2022 — Apr 2026"
+  const sourceNote = isLive
+    ? "Sentinel-2 · 30-day interval BHS sub-scores from Copernicus archive."
+    : "Synthesised from Copernicus archive — Sentinel-1/2 scenes + ERA5 monthly aggregates."
   return (
     <>
       <div style={S.section}>
-        <div style={S.railH}><span>Multi-year trajectories</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>Jan 2022 — Apr 2026</span></div>
-        <div style={{ fontSize: 11, color: INK[3] }}>
-          Synthesised from Copernicus archive — Sentinel-1/2 scenes + ERA5 monthly aggregates.
-        </div>
+        <div style={S.railH}><span>Multi-year trajectories</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{dateLabel}</span></div>
+        <div style={{ fontSize: 11, color: INK[3] }}>{sourceNote}</div>
       </div>
       {series.map(s => {
         const first = s.vals[0], last = s.vals.at(-1)!
@@ -545,10 +558,10 @@ function TrendsPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScore
           <div key={s.name} style={S.section}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 2 }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: INK[1] }}>{s.name}</span>
-              <span style={{ fontSize: 11, color: INK[3], fontVariantNumeric: "tabular-nums" }}>{last.toFixed(s.unit === "%" || s.unit === "mm" ? 0 : 2)}{s.unit !== "idx" ? " " + s.unit : ""}</span>
+              <span style={{ fontSize: 11, color: INK[3], fontVariantNumeric: "tabular-nums" }}>{last.toFixed(s.unit === "%" || s.unit === "mm" || s.unit === "score" ? 0 : 2)}{s.unit !== "idx" && s.unit !== "score" ? " " + s.unit : ""}</span>
             </div>
             <div style={{ fontSize: 10, color: INK[4], marginBottom: 6 }}>
-              {s.src} · Δ vs Jan-22{" "}
+              {s.src} · Δ vs first interval{" "}
               <span style={{ color: delta < 0 ? "#ef4444" : "#10b981", fontVariantNumeric: "tabular-nums" }}>
                 {delta > 0 ? "+" : ""}{delta.toFixed(1)}%
               </span>
