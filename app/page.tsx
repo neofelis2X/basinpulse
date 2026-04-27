@@ -13,7 +13,7 @@ import { Cta } from "@/components/landing/cta"
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <SiteHeader showAddSupplyChain={false} />
       <main className="flex-1">
         <Hero />
         <TrustBand />

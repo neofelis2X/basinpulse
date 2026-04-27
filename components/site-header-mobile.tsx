@@ -6,15 +6,25 @@ import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
+import type { NavLink } from "@/components/site-header"
 
-const LINKS = [
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/compare", label: "Compare" },
+const DEFAULT_LINKS: NavLink[] = [
+  { href: "/#regulations", label: "Compliance" },
   { href: "/#methodology", label: "Methodology" },
   { href: "/#data", label: "Data" },
-] as const
+]
 
-export function SiteHeaderMobile() {
+export type SiteHeaderMobileProps = {
+  links?: NavLink[]
+  showAddSupplyChain?: boolean
+  showOpenPortfolio?: boolean
+}
+
+export function SiteHeaderMobile({
+  links = DEFAULT_LINKS,
+  showAddSupplyChain = true,
+  showOpenPortfolio = true,
+}: SiteHeaderMobileProps = {}) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -37,7 +47,7 @@ export function SiteHeaderMobile() {
             <SheetTitle className="text-left">Menu</SheetTitle>
           </SheetHeader>
           <nav aria-label="Primary mobile" className="flex flex-col gap-1 px-4 pb-6">
-            {LINKS.map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -47,18 +57,22 @@ export function SiteHeaderMobile() {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/onboard"
-              className="mt-2 rounded-md border border-border px-3 py-3 text-center text-sm font-medium text-foreground hover:bg-muted"
-              onClick={() => setOpen(false)}
-            >
-              Add supply chain
-            </Link>
-            <Button asChild className="mt-1 w-full">
-              <Link href="/portfolio" onClick={() => setOpen(false)}>
-                Open Portfolio
+            {showAddSupplyChain && (
+              <Link
+                href="/onboard"
+                className="mt-2 rounded-md border border-border px-3 py-3 text-center text-sm font-medium text-foreground hover:bg-muted"
+                onClick={() => setOpen(false)}
+              >
+                Add supply chain
               </Link>
-            </Button>
+            )}
+            {showOpenPortfolio && (
+              <Button asChild className="mt-1 w-full">
+                <Link href="/portfolio" onClick={() => setOpen(false)}>
+                  Open Portfolio
+                </Link>
+              </Button>
+            )}
           </nav>
         </SheetContent>
     </Sheet>

@@ -18,7 +18,7 @@ export default async function PortfolioPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <SiteHeader showOpenPortfolio={false} />
       <main className="flex-1">
         <div className="border-b border-border/60 bg-muted/30">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 md:flex-row md:items-end md:justify-between md:px-6">

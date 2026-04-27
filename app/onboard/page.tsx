@@ -10,7 +10,7 @@ export const metadata = {
 export default function OnboardPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <SiteHeader backTo={{ href: "/portfolio", label: "Back to portfolio" }} />
       <main className="flex-1">
         <div className="border-b border-border/60 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">

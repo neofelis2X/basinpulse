@@ -43,7 +43,7 @@ export default async function AssetPage({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <SiteHeader backTo={{ href: `/basin/${basin.id}`, label: `Back to ${basin.name}` }} />
       <main className="flex-1">
         {/* Breadcrumb + header */}
         <div className="border-b border-border/60 bg-muted/30">

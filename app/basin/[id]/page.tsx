@@ -49,7 +49,7 @@ export default async function BasinPage({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      <SiteHeader backTo={{ href: "/portfolio", label: "Back to portfolio" }} />
       <main className="flex-1">
         {/* Breadcrumb + header */}
         <div className="border-b border-border/60 bg-muted/30">
