@@ -1,6 +1,6 @@
 "use client"
 
-import { BASINS } from "@/lib/basins"
+import { getBasin } from "@/lib/basins"
 import type { LiveScoreResponse } from "@/lib/live-score"
 import { RagPill } from "@/components/rag-pill"
 import { DataStateBadge } from "@/components/data-state-badge"
@@ -15,24 +15,51 @@ import {
 } from "recharts"
 import { ArrowDown, ArrowUp, Minus } from "lucide-react"
 
-const BASIN_IDS = ["donana", "murray-darling"] as const
+const RADAR_COLORS = [
+  { stroke: "var(--rag-red)", fill: "var(--rag-red)", fillOpacity: 0.15 },
+  { stroke: "var(--rag-amber)", fill: "var(--rag-amber)", fillOpacity: 0.12 },
+] as const
 
-export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) {
+function primaryExposureSummary(basin: NonNullable<ReturnType<typeof getBasin>>): string {
+  const ag = basin.assets.filter((a) => a.type === "agriculture")
+  if (ag.length) return ag.map((a) => a.name).slice(0, 2).join(" · ")
+  if (basin.assets[0]) return basin.assets[0].name
+  return "—"
+}
+
+type BasinCompareProps = {
+  basinIds: [string, string]
+  scores?: LiveScoreResponse[]
+}
+
+export function BasinCompare({ basinIds, scores = [] }: BasinCompareProps) {
   const byBasin = new Map(scores.map((score) => [score.basinId, score]))
-  const basins = BASIN_IDS.map((id) => {
-    const basin = BASINS.find((b) => b.id === id)!
-    const score = byBasin.get(id)
-    return {
-      ...basin,
-      score: score?.headline.score ?? basin.score,
-      status: score?.headline.status ?? basin.status,
-      trend: score?.headline.trend ?? basin.trend,
-      subIndices: score?.subIndices ?? basin.subIndices,
-      sourceState: score?.sourceStates.sentinel2,
-    }
-  })
+  const basins = basinIds
+    .map((id) => {
+      const basin = getBasin(id)
+      if (!basin) return null
+      const score = byBasin.get(id)
+      return {
+        ...basin,
+        score: score?.headline.score ?? basin.score,
+        status: score?.headline.status ?? basin.status,
+        trend: score?.headline.trend ?? basin.trend,
+        subIndices: score?.subIndices ?? basin.subIndices,
+        sourceState: score?.sourceStates.sentinel2,
+      }
+    })
+    .filter((b): b is NonNullable<typeof b> => b !== null)
 
-  // Radar data — satellite-derived sub-indices only (Quantity, Quality, Habitat)
+  if (basins.length < 2) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Two valid basins are required for comparison.
+      </p>
+    )
+  }
+
+  const [left, right] = basins
+
   const radarData = ["quantity", "quality", "habitat"].map((key) => {
     const label = key.charAt(0).toUpperCase() + key.slice(1)
     const row: Record<string, string | number> = { dimension: label }
@@ -45,9 +72,8 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Score header cards */}
       <div className="grid gap-4 md:grid-cols-2">
-        {basins.map((b, i) => (
+        {basins.map((b) => (
           <div
             key={b.id}
             className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6"
@@ -75,7 +101,6 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
               <TrendBadge value={b.trend} />
             </div>
 
-            {/* Sub-index strip */}
             <div className="grid grid-cols-3 gap-2">
               {b.subIndices.slice(0, 3).map((si) => (
                 <div key={si.key} className="rounded-lg border border-border bg-muted/30 p-3">
@@ -104,7 +129,6 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
               ))}
             </div>
 
-            {/* Top signal */}
             {b.signals[0] && (
               <div className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">Latest signal: </span>
@@ -126,12 +150,11 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
         ))}
       </div>
 
-      {/* Radar chart */}
       <div className="rounded-xl border border-border bg-card p-6">
         <h3 className="mb-1 text-sm font-semibold">Satellite sub-score radar</h3>
         <p className="mb-6 text-xs text-muted-foreground">
-          Quantity · Quality · Habitat — all three derived from Copernicus Sentinel-2 imagery.
-          Lower scores indicate greater stress.
+          Quantity · Quality · Habitat — derived from Copernicus Sentinel-2 L2A imagery (CDSE Statistical API).
+          Quantity includes ERA5 precipitation percentile via Open-Meteo. Lower scores indicate greater stress.
         </p>
         <ResponsiveContainer width="100%" height={320}>
           <RadarChart data={radarData} margin={{ top: 10, right: 30, bottom: 10, left: 30 }}>
@@ -140,22 +163,20 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
               dataKey="dimension"
               tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
             />
-            <Radar
-              name="Doñana / Huelva"
-              dataKey="donana"
-              stroke="var(--rag-red)"
-              fill="var(--rag-red)"
-              fillOpacity={0.15}
-              strokeWidth={2}
-            />
-            <Radar
-              name="Murray-Darling"
-              dataKey="murray-darling"
-              stroke="var(--rag-amber)"
-              fill="var(--rag-amber)"
-              fillOpacity={0.12}
-              strokeWidth={2}
-            />
+            {basins.map((b, i) => {
+              const c = RADAR_COLORS[i] ?? RADAR_COLORS[0]
+              return (
+                <Radar
+                  key={b.id}
+                  name={b.name}
+                  dataKey={b.id}
+                  stroke={c.stroke}
+                  fill={c.fill}
+                  fillOpacity={c.fillOpacity}
+                  strokeWidth={2}
+                />
+              )
+            })}
             <Legend
               wrapperStyle={{ fontSize: 12, color: "hsl(var(--muted-foreground))" }}
             />
@@ -171,73 +192,92 @@ export function BasinCompare({ scores = [] }: { scores?: LiveScoreResponse[] }) 
         </ResponsiveContainer>
       </div>
 
-      {/* Comparison table */}
       <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
         <div className="border-b border-border bg-muted/40 px-4 py-2.5 text-sm font-semibold">
           Full comparison
         </div>
         <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-              <th className="px-4 py-3 font-medium">Indicator</th>
-              <th className="px-4 py-3 font-medium">Doñana / Huelva</th>
-              <th className="px-4 py-3 font-medium">Murray-Darling</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            <CompareRow
-              label="Basin Health Score"
-              a={<ScoreCell score={basins[0].score} trend={basins[0].trend} />}
-              b={<ScoreCell score={basins[1].score} trend={basins[1].trend} />}
-            />
-            {["quantity", "quality", "habitat"].map((key) => {
-              const siA = basins[0].subIndices.find((s) => s.key === key)!
-              const siB = basins[1].subIndices.find((s) => s.key === key)!
-              return (
-                <CompareRow
-                  key={key}
-                  label={siA.label}
-                  a={<ScoreCell score={siA.score} trend={siA.trend} />}
-                  b={<ScoreCell score={siB.score} trend={siB.trend} />}
-                />
-              )
-            })}
-            <CompareRow
-              label="Net BHS trend (pts)"
-              a={<TrendBadge value={basins[0].trend} />}
-              b={<TrendBadge value={basins[1].trend} />}
-            />
-            <CompareRow
-              label="Area"
-              a={<span className="text-muted-foreground">{basins[0].areaKm2.toLocaleString()} km²</span>}
-              b={<span className="text-muted-foreground">{basins[1].areaKm2.toLocaleString()} km²</span>}
-            />
-            <CompareRow
-              label="Population"
-              a={<span className="text-muted-foreground">{basins[0].populationM}M people</span>}
-              b={<span className="text-muted-foreground">{basins[1].populationM}M people</span>}
-            />
-            <CompareRow
-              label="Asset exposure"
-              a={
-                <span className="font-medium">
-                  ${basins[0].assets.reduce((s, a) => s + a.exposureUsdM, 0)}M
-                </span>
-              }
-              b={
-                <span className="font-medium">
-                  ${basins[1].assets.reduce((s, a) => s + a.exposureUsdM, 0)}M
-                </span>
-              }
-            />
-            <CompareRow
-              label="Primary commodity risk"
-              a={<span className="text-muted-foreground">Strawberries, tomatoes, berries</span>}
-              b={<span className="text-muted-foreground">Almonds, grapes, citrus, rice</span>}
-            />
-          </tbody>
-        </table>
+          <table className="w-full min-w-[36rem] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+                <th className="px-4 py-3 font-medium">Indicator</th>
+                <th className="px-4 py-3 font-medium">{left.name}</th>
+                <th className="px-4 py-3 font-medium">{right.name}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <CompareRow
+                label="Basin Health Score"
+                a={<ScoreCell score={left.score} trend={left.trend} />}
+                b={<ScoreCell score={right.score} trend={right.trend} />}
+              />
+              {["quantity", "quality", "habitat"].map((key) => {
+                const siA = left.subIndices.find((s) => s.key === key)
+                const siB = right.subIndices.find((s) => s.key === key)
+                if (!siA || !siB) return null
+                return (
+                  <CompareRow
+                    key={key}
+                    label={siA.label}
+                    a={<ScoreCell score={siA.score} trend={siA.trend} />}
+                    b={<ScoreCell score={siB.score} trend={siB.trend} />}
+                  />
+                )
+              })}
+              <CompareRow
+                label="Net BHS trend (pts)"
+                a={<TrendBadge value={left.trend} />}
+                b={<TrendBadge value={right.trend} />}
+              />
+              <CompareRow
+                label="Area"
+                a={
+                  <span className="text-muted-foreground">
+                    {left.areaKm2.toLocaleString()} km²
+                  </span>
+                }
+                b={
+                  <span className="text-muted-foreground">
+                    {right.areaKm2.toLocaleString()} km²
+                  </span>
+                }
+              />
+              <CompareRow
+                label="Population"
+                a={<span className="text-muted-foreground">{left.populationM}M people</span>}
+                b={<span className="text-muted-foreground">{right.populationM}M people</span>}
+              />
+              <CompareRow
+                label="Asset exposure"
+                a={
+                  <span className="font-medium">
+                    ${left.assets.reduce((s, a) => s + a.exposureUsdM, 0)}M
+                  </span>
+                }
+                b={
+                  <span className="font-medium">
+                    ${right.assets.reduce((s, a) => s + a.exposureUsdM, 0)}M
+                  </span>
+                }
+              />
+              <CompareRow
+                label="Primary sourcing exposure"
+                a={
+                  <span className="text-muted-foreground">{primaryExposureSummary(left)}</span>
+                }
+                b={
+                  <span className="text-muted-foreground">{primaryExposureSummary(right)}</span>
+                }
+              />
+            </tbody>
+          </table>
+        </div>
+        <div className="border-t border-border bg-muted/20 px-4 py-2.5 text-[11px] text-muted-foreground">
+          Scores derived from{" "}
+          <span className="font-medium text-foreground">Copernicus Sentinel-2 L2A</span> (CDSE Statistical API) ·{" "}
+          <span className="font-medium text-foreground">ERA5</span> precipitation via Open-Meteo ·{" "}
+          <span className="font-medium text-foreground">WRI Aqueduct 4.0</span> withdrawal stress.
+          BHS = 45% Quantity + 35% Habitat + 20% Quality.
         </div>
       </div>
     </div>
@@ -280,7 +320,11 @@ function ScoreCell({ score, trend }: { score: number; trend: number }) {
 function TrendBadge({ value, tiny }: { value: number; tiny?: boolean }) {
   const size = tiny ? "text-[10px]" : "text-xs"
   if (value === 0)
-    return <span className={`${size} text-muted-foreground inline-flex items-center`}><Minus className="h-3 w-3" /></span>
+    return (
+      <span className={`${size} text-muted-foreground inline-flex items-center`}>
+        <Minus className="h-3 w-3" />
+      </span>
+    )
   const positive = value > 0
   const Icon = positive ? ArrowUp : ArrowDown
   return (
@@ -288,7 +332,8 @@ function TrendBadge({ value, tiny }: { value: number; tiny?: boolean }) {
       className={`${size} font-medium inline-flex items-center gap-0.5 ${positive ? "text-[var(--rag-green)]" : "text-[var(--rag-red)]"}`}
     >
       <Icon className="h-3 w-3" />
-      {positive ? "+" : ""}{value}
+      {positive ? "+" : ""}
+      {value}
     </span>
   )
 }

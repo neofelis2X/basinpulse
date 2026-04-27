@@ -65,7 +65,7 @@ export function BasinScoreCard({ basin }: { basin: Basin }) {
               label={si.label}
               score={si.score}
               trend={si.trend}
-              sources={si.key === "quantity" ? "Sentinel-2 NDWI · NDMI · ERA5" : si.key === "quality" ? "B04 turbidity · B05/B04 Chl-a" : "NDVI riparian · 3yr trend"}
+              sources={si.key === "quantity" ? "Sentinel-2 NDWI · NDMI · ERA5" : si.key === "quality" ? "B04 turbidity · B05/B04 Chl-a" : "NDVI riparian · seasonal trend"}
               status={si.score >= 70 ? "green" : si.score >= 55 ? "amber" : "red"}
             />
           ))}

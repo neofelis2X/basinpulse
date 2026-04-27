@@ -1,0 +1,39 @@
+{
+  "_citation": "WRI Aqueduct 4.0 (2023) — baseline water stress indicator, HydroBasin-level estimates. Published by World Resources Institute. https://www.wri.org/research/aqueduct-40-updated-decision-relevant-global-water-risk-indicators",
+  "_methodology": "Baseline water stress = ratio of total annual water withdrawals to total available renewable supply. Scale: 0=Low (<10%), 1=Low-Medium (10-20%), 2=Medium-High (20-40%), 3=High (40-80%), 4=Extremely High (>80%). Mapped to 0-100 score (inverse): score = max(0, round(100 - rawValue/5*100)).",
+  "rhine": {
+    "basinName": "Rhine (Rhein)",
+    "wriRawValue": 0.55,
+    "wriCategory": "Low-Medium",
+    "score": 89,
+    "description": "WRI Aqueduct 4.0: Low-Medium baseline water stress (0.55). Regulated flows, hydropower agreements and EU Water Framework Directive provide reasonable water security despite cooling-water demand from thermal generation."
+  },
+  "po": {
+    "basinName": "Po Valley (Pianura Padana)",
+    "wriRawValue": 2.8,
+    "wriCategory": "High",
+    "score": 44,
+    "description": "WRI Aqueduct 4.0: High baseline water stress (2.8). Agriculture accounts for ~80% of Po water use; rice irrigation in Lombardy and Piedmont, intensifying maize demand in drought years."
+  },
+  "danube": {
+    "basinName": "Danube (Donau)",
+    "wriRawValue": 0.42,
+    "wriCategory": "Low",
+    "score": 92,
+    "description": "WRI Aqueduct 4.0: Low baseline water stress (0.42). Large catchment with high renewable supply. Agricultural expansion (corn, sunflower) in the Pannonian plain is increasing extraction pressure."
+  },
+  "ebro": {
+    "basinName": "Ebro",
+    "wriRawValue": 3.5,
+    "wriCategory": "High-Extremely High",
+    "score": 30,
+    "description": "WRI Aqueduct 4.0: High-Extremely High baseline water stress (3.5). ~80% of Ebro water extracted for irrigation; fruit and vegetable demand accelerating with hotter, drier Mediterranean summers."
+  },
+  "donana": {
+    "basinName": "Guadalquivir / Doñana",
+    "wriRawValue": 4.2,
+    "wriCategory": "Extremely High",
+    "score": 16,
+    "description": "WRI Aqueduct 4.0: Extremely High baseline water stress (4.2). Illegal and semi-legal irrigation wells documented exceeding sanctioned volumes. Strawberry and blueberry expansion intensifying demand in a region with critically low recharge."
+  }
+}

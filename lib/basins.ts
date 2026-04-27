@@ -99,7 +99,7 @@ export const BASINS: Basin[] = [
       { key: "quantity", label: "Water quantity", score: 64, trend: -6, description: "Discharge below 10-yr median at Lobith gauge; low-flow risk for navigation Q3." },
       { key: "quality", label: "Water quality", score: 78, trend: 1, description: "Chlorophyll-a within range; localised PFAS exceedances near industrial corridors." },
       { key: "habitat", label: "Riparian habitat", score: 74, trend: -2, description: "NDVI stable in the upper basin; degradation in the delta floodplain." },
-      { key: "withdrawal", label: "Withdrawal pressure", score: 69, trend: -4, description: "Cooling-water demand rising with thermal generation fleet." },
+      { key: "withdrawal", label: "Withdrawal pressure", score: 89, trend: -4, description: "WRI Aqueduct 4.0: Low-Medium baseline water stress (0.55). Cooling-water demand rising with thermal generation fleet." },
       { key: "regulatory", label: "Regulatory alignment", score: 82, trend: 2, description: "Strong CSRD readiness; CSDDD value-chain mapping in progress." },
     ],
     signals: [
@@ -152,7 +152,7 @@ export const BASINS: Basin[] = [
       { key: "quantity", label: "Water quantity", score: 51, trend: -8, description: "2022 recorded worst Po drought in 70 years; low river discharge persisting; snowpack below historical average." },
       { key: "quality", label: "Water quality", score: 60, trend: -3, description: "Elevated nitrates from intensive agriculture; algal blooms in Po Delta; reduced dilution capacity at low flow." },
       { key: "habitat", label: "Riparian habitat", score: 64, trend: -4, description: "Riparian woodland declining in the middle Po; wetland fragmentation in the delta; NDVI stress in summer drought windows." },
-      { key: "withdrawal", label: "Withdrawal pressure", score: 48, trend: -6, description: "Agriculture accounts for ~80% of Po water use; rice irrigation (Lombardy/Piedmont) and maize under pressure in drought years." },
+      { key: "withdrawal", label: "Withdrawal pressure", score: 44, trend: -6, description: "WRI Aqueduct 4.0: High baseline water stress (2.8). Agriculture accounts for ~80% of Po water use; rice irrigation (Lombardy/Piedmont) and maize under pressure in drought years." },
       { key: "regulatory", label: "Regulatory alignment", score: 67, trend: 2, description: "EU Water Framework Directive compliance reporting active; CSRD high exposure for Italian food manufacturers sourcing from Po Valley." },
     ],
     signals: [
@@ -206,7 +206,7 @@ export const BASINS: Basin[] = [
       { key: "quantity", label: "Water quantity", score: 60, trend: -4, description: "Danube discharge variable; Tisza tributaries in prolonged low-flow; Pannonian groundwater declining under irrigation demand." },
       { key: "quality", label: "Water quality", score: 55, trend: -5, description: "Agricultural runoff driving Black Sea eutrophication; nitrate and phosphorus loads elevated; periodic algal bloom events." },
       { key: "habitat", label: "Riparian habitat", score: 68, trend: -2, description: "Floodplain restoration underway along Tisza; remnant gallery forest patches declining in the Hungarian plain." },
-      { key: "withdrawal", label: "Withdrawal pressure", score: 57, trend: -4, description: "Corn, sunflower and soybean irrigation expanding across the Pannonian plain; EU breadbasket under increasing extraction pressure." },
+      { key: "withdrawal", label: "Withdrawal pressure", score: 92, trend: -4, description: "WRI Aqueduct 4.0: Low baseline water stress (0.42). Large catchment with high renewable supply. Irrigation expansion on the Pannonian plain is increasing extraction pressure." },
       { key: "regulatory", label: "Regulatory alignment", score: 72, trend: 1, description: "ICPDR (Danube River Protection Convention) compliance active; CSRD high exposure for grain traders and food processors." },
     ],
     signals: [
@@ -260,7 +260,7 @@ export const BASINS: Basin[] = [
       { key: "quantity", label: "Water quantity", score: 44, trend: -9, description: "Ebro reservoir storage at 45% capacity; snowpack deficit in the Pyrenees reducing spring recharge; NDWI declining across the middle basin." },
       { key: "quality", label: "Water quality", score: 58, trend: -3, description: "Salinity intrusion at the Ebro Delta; suspended sediment and turbidity elevated after reservoir management changes." },
       { key: "habitat", label: "Riparian habitat", score: 55, trend: -5, description: "Riparian vegetation stress in the semi-arid middle Ebro; Ebro Delta wetland shrinkage; loss of aquatic habitat connectivity." },
-      { key: "withdrawal", label: "Withdrawal pressure", score: 38, trend: -7, description: "~80% of Ebro water extracted for agriculture; fruit and vegetable irrigation demand accelerating with hotter, drier summers." },
+      { key: "withdrawal", label: "Withdrawal pressure", score: 30, trend: -7, description: "WRI Aqueduct 4.0: High-Extremely High baseline water stress (3.5). ~80% of Ebro water extracted for irrigation; fruit and vegetable demand accelerating with hotter, drier Mediterranean summers." },
       { key: "regulatory", label: "Regulatory alignment", score: 64, trend: 0, description: "CHE (Confederación Hidrográfica del Ebro) reporting active; CSRD and CSDDD exposure for European retailers sourcing Aragón produce." },
     ],
     signals: [
@@ -314,7 +314,7 @@ export const BASINS: Basin[] = [
       { key: "quantity", label: "Water quantity", score: 29, trend: -10, description: "NDWI declining sharply; aquifer overabstraction for berry irrigation driving surface-water loss. Marismas wetlands at historic low extent." },
       { key: "quality", label: "Water quality", score: 44, trend: -5, description: "Elevated turbidity and algal-bloom signals in the Guadalquivir estuary. Nitrate and pesticide runoff detected via spectral anomalies." },
       { key: "habitat", label: "Riparian habitat", score: 42, trend: -8, description: "Riparian NDVI in severe decline; marsh shrinkage confirmed by multi-year Sentinel-2 analysis. Critical for migratory waterbirds." },
-      { key: "withdrawal", label: "Withdrawal pressure", score: 22, trend: -12, description: "Illegal and semi-legal irrigation wells exceeding sanctioned volumes. Strawberry and blueberry expansion accelerating demand." },
+      { key: "withdrawal", label: "Withdrawal pressure", score: 16, trend: -12, description: "WRI Aqueduct 4.0: Extremely High baseline water stress (4.2). Illegal and semi-legal irrigation wells documented exceeding sanctioned volumes. Strawberry and blueberry expansion accelerating demand in a region with critically low recharge." },
       { key: "regulatory", label: "Regulatory alignment", score: 51, trend: -3, description: "UNESCO World Heritage site under threat; EU infringement proceedings active. CSRD exposure high for berry-sourcing retailers." },
     ],
     signals: [

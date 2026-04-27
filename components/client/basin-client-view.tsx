@@ -94,7 +94,7 @@ function buildIndicators(basinId: string, inputs?: SatelliteInputs) {
   return [
     { name: "NDWI Δ",       val: (inp.ndwiMean - inp.ndwiBaseline).toFixed(3), sub: "vs 5yr mean",                source: "S2" },
     { name: "Soil moisture", val: `${Math.round(inp.ndmiMean * 50 + 25)}%`,    sub: inp.ndmiMean < 0.05 ? "↓ deficit" : "normal", source: "S1" },
-    { name: "NDVI riparian", val: inp.ndviRiparianMean.toFixed(2),              sub: `${inp.ndviDelta3yr >= 0 ? "+" : ""}${inp.ndviDelta3yr.toFixed(3)} 3yr`, source: "S2" },
+    { name: "NDVI riparian", val: inp.ndviRiparianMean.toFixed(2),              sub: `${inp.ndviDelta3yr >= 0 ? "+" : ""}${inp.ndviDelta3yr.toFixed(3)} seasonal`, source: "S2" },
     { name: "Chl-a proxy",   val: `${(inp.b05b04Ratio * 6).toFixed(1)} µg/L`,  sub: inp.b05b04Ratio > 1.5 ? "elevated" : "within band", source: "S2" },
     { name: "Precip 90d",    val: `${Math.round(inp.precipPercentile * 2.4)} mm`, sub: `P${Math.round(inp.precipPercentile)} percentile`, source: "ERA5" },
     { name: "Bare fraction", val: `${(inp.barePixelFraction * 100).toFixed(0)}%`, sub: "NDVI < 0.2 pixels",     source: "S2" },

@@ -14,6 +14,35 @@ import {
   type ComputedBHS,
   type SatelliteInputs,
 } from "@/lib/score"
+import { getPrecipPercentile } from "@/lib/open-meteo"
+
+type AqueductEntry = {
+  basinName: string
+  wriRawValue: number
+  wriCategory: string
+  score: number
+  description: string
+}
+
+let _aqueductCache: Record<string, AqueductEntry> | null = null
+async function loadAqueductScores(): Promise<Record<string, AqueductEntry>> {
+  if (_aqueductCache) return _aqueductCache
+  try {
+    const { readFile } = await import("node:fs/promises")
+    const { join } = await import("node:path")
+    const raw = await readFile(join(process.cwd(), "data", "aqueduct-scores.json"), "utf8")
+    const data = JSON.parse(raw)
+    // Strip metadata keys prefixed with "_"
+    const entries: Record<string, AqueductEntry> = {}
+    for (const [k, v] of Object.entries(data)) {
+      if (!k.startsWith("_")) entries[k] = v as AqueductEntry
+    }
+    _aqueductCache = entries
+    return entries
+  } catch {
+    return {}
+  }
+}
 
 export const METHODOLOGY_VERSION = "bhs-v0.5.0"
 
@@ -219,9 +248,51 @@ async function _computeLiveScore(basinId: string): Promise<LiveScoreResponse | n
     }
   }
 
+  // ── Open-Meteo ERA5 precipitation percentile ─────────────────────────────
+  // Fetches the 30-day precipitation percentile vs 1991–2020 climatology.
+  // Two reference dates: "now" for current inputs, "~30 months ago" for prior.
+  let era5State: SourceState = {
+    status: sourceMode === "live_cdse" ? "placeholder" : "demo",
+    label: "ERA5 placeholder",
+    detail: "Precipitation percentile uses baseline inputs until a CDS/ERA5 integration is added.",
+  }
+  try {
+    const [lat, lon] = [basin.center[1], basin.center[0]]
+    const now = new Date()
+    const priorRef = new Date(now)
+    priorRef.setMonth(priorRef.getMonth() - 30)
+
+    const [currentPrecip, priorPrecip] = await Promise.all([
+      getPrecipPercentile(lat, lon, now),
+      priorInputs !== undefined ? getPrecipPercentile(lat, lon, priorRef) : Promise.resolve(50),
+    ])
+
+    inputs = { ...inputs, precipPercentile: currentPrecip }
+    if (priorInputs !== undefined) {
+      priorInputs = { ...priorInputs, precipPercentile: priorPrecip }
+    }
+    era5State = {
+      status: "live",
+      label: "ERA5 via Open-Meteo",
+      detail: `30-day precipitation vs 1991–2020 climatology: ${currentPrecip}th percentile (current). Source: ECMWF ERA5 reanalysis via Open-Meteo Archive API.`,
+    }
+  } catch {
+    // Keep baseline precipPercentile; era5State remains placeholder/demo
+  }
+
+  // ── WRI Aqueduct 4.0 withdrawal score ───────────────────────────────────
+  const aqueductScores = await loadAqueductScores()
+  const aqueductEntry = aqueductScores[basinId]
+  if (aqueductEntry) {
+    inputs = { ...inputs, withdrawalScore: aqueductEntry.score }
+    if (priorInputs !== undefined) {
+      priorInputs = { ...priorInputs, withdrawalScore: aqueductEntry.score }
+    }
+  }
+
   const scenes = await loadScenes(basin.bbox, dateRange, partialFailures)
   const score = computeBHS(inputs, "hackathon", { priorInputs })
-  const subIndices = toSubIndices(score, basin.subIndices)
+  const subIndices = toSubIndices(score, basin.subIndices, inputs)
   const headline = {
     score: score.bhs,
     status: score.status,
@@ -237,11 +308,7 @@ async function _computeLiveScore(basinId: string): Promise<LiveScoreResponse | n
     sourceMode,
     sourceStates: {
       sentinel2: sentinel2State,
-      era5: {
-        status: sourceMode === "live_cdse" ? "placeholder" : "demo",
-        label: "ERA5 placeholder",
-        detail: "Precipitation percentile uses baseline inputs until a CDS/ERA5 integration is added.",
-      },
+      era5: era5State,
       sentinel1: {
         status: "placeholder",
         label: "Sentinel-1 placeholder",
@@ -310,12 +377,51 @@ export function aggregateStatsToInputPair(
   const ndwiBaseline = averageOutput(stats, "ndwi") ?? fallback.ndwiBaseline
   const ndviRecent = averageOutput(stats, "ndvi", { lastIntervals: 6 }) ?? fallback.ndviRiparianMean
   const ndviOld = averageOutput(stats, "ndvi", { firstIntervals: 6 }) ?? ndviRecent
-  const ndviDelta3yr = round4(ndviRecent - ndviOld)
+  const rawWindowDelta = round4(ndviRecent - ndviOld)
+  const ndviDelta3yr = seasonalNdviDeltaFromStats(stats, rawWindowDelta)
 
   const current = statsSliceToInputs(stats, fallback, { lastIntervals: 6 }, ndwiBaseline, ndviDelta3yr)
   const prior = statsSliceToInputs(stats, fallback, { firstIntervals: 6 }, ndwiBaseline, 0)
 
   return { current, prior }
+}
+
+/** UTC calendar month (0–11) and year from interval start. */
+function intervalUtcMonthYear(fromIso: string): { y: number; m: number } {
+  const d = new Date(fromIso)
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() }
+}
+
+/**
+ * Seasonal NDVI anomaly: mean NDVI in the latest calendar month present in the series
+ * minus the mean NDVI for that same month in all earlier years (within the stats range).
+ * Avoids comparing e.g. winter vs summer when the raw series uses first vs last six P30D buckets.
+ * Falls back to `rawWindowDelta` (recent 6 − first 6 intervals) when there is not enough
+ * same-month history.
+ */
+function seasonalNdviDeltaFromStats(stats: StatsResponse, rawWindowDelta: number): number {
+  const rows = stats.data.filter((row) => readMean(row, "ndvi") !== null)
+  if (rows.length < 4) return rawWindowDelta
+
+  const sorted = [...rows].sort((a, b) => a.interval.from.localeCompare(b.interval.from))
+  const last = sorted[sorted.length - 1]
+  const { y: yEnd, m: mEnd } = intervalUtcMonthYear(last.interval.from)
+
+  const currents: number[] = []
+  const priors: number[] = []
+  for (const row of sorted) {
+    const { y, m } = intervalUtcMonthYear(row.interval.from)
+    if (m !== mEnd) continue
+    const v = readMean(row, "ndvi")
+    if (v === null || !Number.isFinite(v)) continue
+    if (y === yEnd) currents.push(v)
+    else if (y < yEnd) priors.push(v)
+  }
+
+  if (currents.length === 0 || priors.length === 0) return rawWindowDelta
+
+  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+  return round4(mean(currents) - mean(priors))
 }
 
 function statsSliceToInputs(
@@ -425,7 +531,7 @@ export function buildHistoricalSubScores(
     })
 }
 
-function toSubIndices(score: ComputedBHS, staticItems: SubIndex[]): SubIndex[] {
+function toSubIndices(score: ComputedBHS, staticItems: SubIndex[], inputs?: SatelliteInputs): SubIndex[] {
   const existing = new Map(staticItems.map((item) => [item.key, item]))
   const computed: SubIndex[] = [
     {
@@ -451,9 +557,20 @@ function toSubIndices(score: ComputedBHS, staticItems: SubIndex[]): SubIndex[] {
     },
   ]
 
+  // Use WRI Aqueduct-derived withdrawal score when available (inputs.withdrawalScore set),
+  // otherwise fall through to static basin definition.
+  let withdrawalEntry = existing.get("withdrawal")
+  if (inputs?.withdrawalScore != null && withdrawalEntry) {
+    withdrawalEntry = {
+      ...withdrawalEntry,
+      score: Math.round(inputs.withdrawalScore),
+      description: existing.get("withdrawal")?.description ?? "",
+    }
+  }
+
   return [
     ...computed,
-    ...(existing.get("withdrawal") ? [existing.get("withdrawal")!] : []),
+    ...(withdrawalEntry ? [withdrawalEntry] : []),
     ...(existing.get("regulatory") ? [existing.get("regulatory")!] : []),
   ]
 }

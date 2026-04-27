@@ -1,9 +1,9 @@
 {
   "basinId": "donana",
   "index": "turbidity",
-  "generatedAt": "2026-04-27T16:50:21.963Z",
+  "generatedAt": "2026-04-27T19:43:09.248Z",
   "from": "2024-04-27",
-  "to": "2026-04-27",
+  "to": "2026-03-19",
   "bbox": [
     -7.2,
     36.7,
@@ -201,6 +201,14 @@
       "min": 0,
       "max": 1.0628,
       "stDev": 0.0743,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2026-03-19",
+      "mean": 0.0798,
+      "min": 0,
+      "max": 0.5849,
+      "stDev": 0.0685,
       "sampleCount": 59541
     }
   ]

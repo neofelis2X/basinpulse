@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-04-27T13:54:52.020Z",
+  "generatedAt": "2026-04-27T19:57:11.729Z",
   "strategy": "build_demo_constants",
   "snapshots": [
     {
@@ -28,7 +28,7 @@
           "trend": -1,
           "inputs": [
             "Riparian NDVI 0.580 → 74/100",
-            "3-yr NDVI Δ -0.020 → 54/100 (stable=60)",
+            "Seasonal NDVI Δ -0.020 → 54/100 (stable=60)",
             "Bare fraction 4.0% → 76/100"
           ]
         },
@@ -61,14 +61,14 @@
           "label": "Riparian habitat",
           "score": 68.3,
           "trend": -1,
-          "description": "Riparian NDVI 0.580 → 74/100 · 3-yr NDVI Δ -0.020 → 54/100 (stable=60) · Bare fraction 4.0% → 76/100"
+          "description": "Riparian NDVI 0.580 → 74/100 · Seasonal NDVI Δ -0.020 → 54/100 (stable=60) · Bare fraction 4.0% → 76/100"
         },
         {
           "key": "withdrawal",
           "label": "Withdrawal pressure",
-          "score": 69,
+          "score": 89,
           "trend": -4,
-          "description": "Cooling-water demand rising with thermal generation fleet."
+          "description": "WRI Aqueduct 4.0: Low-Medium baseline water stress (0.55). Cooling-water demand rising with thermal generation fleet."
         },
         {
           "key": "regulatory",
@@ -132,7 +132,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T13:54:52.020Z",
+        "computedAt": "2026-04-27T19:57:11.729Z",
         "bbox": [
           5.5,
           47,
@@ -147,7 +147,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "e8b57de3",
+          "hash": "f75d2681",
           "outputs": [
             "computed-bhs"
           ]
@@ -174,7 +174,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T13:54:52.020Z",
+        "generatedAt": "2026-04-27T19:57:11.729Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -205,7 +205,7 @@
           "trend": -3.5,
           "inputs": [
             "Riparian NDVI 0.420 → 49/100",
-            "3-yr NDVI Δ -0.070 → 39/100 (stable=60)",
+            "Seasonal NDVI Δ -0.070 → 39/100 (stable=60)",
             "Bare fraction 9.0% → 50/100"
           ]
         },
@@ -238,14 +238,14 @@
           "label": "Riparian habitat",
           "score": 46.3,
           "trend": -3.5,
-          "description": "Riparian NDVI 0.420 → 49/100 · 3-yr NDVI Δ -0.070 → 39/100 (stable=60) · Bare fraction 9.0% → 50/100"
+          "description": "Riparian NDVI 0.420 → 49/100 · Seasonal NDVI Δ -0.070 → 39/100 (stable=60) · Bare fraction 9.0% → 50/100"
         },
         {
           "key": "withdrawal",
           "label": "Withdrawal pressure",
-          "score": 48,
+          "score": 44,
           "trend": -6,
-          "description": "Agriculture accounts for ~80% of Po water use; rice irrigation (Lombardy/Piedmont) and maize under pressure in drought years."
+          "description": "WRI Aqueduct 4.0: High baseline water stress (2.8). Agriculture accounts for ~80% of Po water use; rice irrigation (Lombardy/Piedmont) and maize under pressure in drought years."
         },
         {
           "key": "regulatory",
@@ -309,7 +309,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T13:54:52.020Z",
+        "computedAt": "2026-04-27T19:57:11.729Z",
         "bbox": [
           6.5,
           44,
@@ -324,7 +324,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "c6282c4c",
+          "hash": "594daa2a",
           "outputs": [
             "computed-bhs"
           ]
@@ -360,7 +360,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T13:54:52.020Z",
+        "generatedAt": "2026-04-27T19:57:11.729Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -391,7 +391,7 @@
           "trend": -2,
           "inputs": [
             "Riparian NDVI 0.480 → 58/100",
-            "3-yr NDVI Δ -0.040 → 48/100 (stable=60)",
+            "Seasonal NDVI Δ -0.040 → 48/100 (stable=60)",
             "Bare fraction 7.0% → 60/100"
           ]
         },
@@ -424,14 +424,14 @@
           "label": "Riparian habitat",
           "score": 55.6,
           "trend": -2,
-          "description": "Riparian NDVI 0.480 → 58/100 · 3-yr NDVI Δ -0.040 → 48/100 (stable=60) · Bare fraction 7.0% → 60/100"
+          "description": "Riparian NDVI 0.480 → 58/100 · Seasonal NDVI Δ -0.040 → 48/100 (stable=60) · Bare fraction 7.0% → 60/100"
         },
         {
           "key": "withdrawal",
           "label": "Withdrawal pressure",
-          "score": 57,
+          "score": 92,
           "trend": -4,
-          "description": "Corn, sunflower and soybean irrigation expanding across the Pannonian plain; EU breadbasket under increasing extraction pressure."
+          "description": "WRI Aqueduct 4.0: Low baseline water stress (0.42). Large catchment with high renewable supply. Irrigation expansion on the Pannonian plain is increasing extraction pressure."
         },
         {
           "key": "regulatory",
@@ -495,7 +495,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T13:54:52.020Z",
+        "computedAt": "2026-04-27T19:57:11.729Z",
         "bbox": [
           16.5,
           45.5,
@@ -510,7 +510,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "c6ac294e",
+          "hash": "2603f05c",
           "outputs": [
             "computed-bhs"
           ]
@@ -537,7 +537,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T13:54:52.020Z",
+        "generatedAt": "2026-04-27T19:57:11.729Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -568,7 +568,7 @@
           "trend": -4.5,
           "inputs": [
             "Riparian NDVI 0.350 → 38/100",
-            "3-yr NDVI Δ -0.090 → 33/100 (stable=60)",
+            "Seasonal NDVI Δ -0.090 → 33/100 (stable=60)",
             "Bare fraction 14.0% → 31/100"
           ]
         },
@@ -601,14 +601,14 @@
           "label": "Riparian habitat",
           "score": 35.3,
           "trend": -4.5,
-          "description": "Riparian NDVI 0.350 → 38/100 · 3-yr NDVI Δ -0.090 → 33/100 (stable=60) · Bare fraction 14.0% → 31/100"
+          "description": "Riparian NDVI 0.350 → 38/100 · Seasonal NDVI Δ -0.090 → 33/100 (stable=60) · Bare fraction 14.0% → 31/100"
         },
         {
           "key": "withdrawal",
           "label": "Withdrawal pressure",
-          "score": 38,
+          "score": 30,
           "trend": -7,
-          "description": "~80% of Ebro water extracted for agriculture; fruit and vegetable irrigation demand accelerating with hotter, drier summers."
+          "description": "WRI Aqueduct 4.0: High-Extremely High baseline water stress (3.5). ~80% of Ebro water extracted for irrigation; fruit and vegetable demand accelerating with hotter, drier Mediterranean summers."
         },
         {
           "key": "regulatory",
@@ -672,7 +672,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T13:54:52.020Z",
+        "computedAt": "2026-04-27T19:57:11.729Z",
         "bbox": [
           -2,
           40.5,
@@ -687,7 +687,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "cc89fefd",
+          "hash": "1a91824b",
           "outputs": [
             "computed-bhs"
           ]
@@ -723,7 +723,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T13:54:52.020Z",
+        "generatedAt": "2026-04-27T19:57:11.729Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -754,7 +754,7 @@
           "trend": -6.5,
           "inputs": [
             "Riparian NDVI 0.270 → 26/100",
-            "3-yr NDVI Δ -0.130 → 21/100 (stable=60)",
+            "Seasonal NDVI Δ -0.130 → 21/100 (stable=60)",
             "Bare fraction 18.0% → 17/100"
           ]
         },
@@ -787,14 +787,14 @@
           "label": "Riparian habitat",
           "score": 22.8,
           "trend": -6.5,
-          "description": "Riparian NDVI 0.270 → 26/100 · 3-yr NDVI Δ -0.130 → 21/100 (stable=60) · Bare fraction 18.0% → 17/100"
+          "description": "Riparian NDVI 0.270 → 26/100 · Seasonal NDVI Δ -0.130 → 21/100 (stable=60) · Bare fraction 18.0% → 17/100"
         },
         {
           "key": "withdrawal",
           "label": "Withdrawal pressure",
-          "score": 22,
+          "score": 16,
           "trend": -12,
-          "description": "Illegal and semi-legal irrigation wells exceeding sanctioned volumes. Strawberry and blueberry expansion accelerating demand."
+          "description": "WRI Aqueduct 4.0: Extremely High baseline water stress (4.2). Illegal and semi-legal irrigation wells documented exceeding sanctioned volumes. Strawberry and blueberry expansion accelerating demand in a region with critically low recharge."
         },
         {
           "key": "regulatory",
@@ -858,7 +858,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T13:54:52.020Z",
+        "computedAt": "2026-04-27T19:57:11.729Z",
         "bbox": [
           -7.2,
           36.7,
@@ -873,7 +873,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "d537d804",
+          "hash": "6e6c2b22",
           "outputs": [
             "computed-bhs"
           ]
@@ -918,7 +918,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T13:54:52.020Z",
+        "generatedAt": "2026-04-27T19:57:11.729Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
