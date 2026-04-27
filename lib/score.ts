@@ -302,19 +302,47 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     withdrawalScore: 22,
     regulatoryScore: 51,
   },
-  "murray-darling": {
-    ndwiMean: 0.02,
-    ndwiBaseline: 0.14,
-    ndmiMean: -0.05,
-    precipPercentile: 18,
-    b04Mean: 0.09,
-    b05b04Ratio: 1.7,
-    ndwiMndwiDiff: 0.09,
-    ndviRiparianMean: 0.32,
-    ndviDelta3yr: -0.09,
-    barePixelFraction: 0.12,
-    withdrawalScore: 30,
-    regulatoryScore: 58,
+  po: {
+    ndwiMean: 0.05,           // Below-baseline surface water (drought years 2022-2024)
+    ndwiBaseline: 0.12,       // Historical Po surface-water reference
+    ndmiMean: 0.08,           // Moderate soil moisture; reduced in summer drought
+    precipPercentile: 28,     // Below-average precipitation signal
+    b04Mean: 0.06,            // Moderate Red reflectance
+    b05b04Ratio: 1.4,         // Slightly elevated Chl-a proxy (Po Delta eutrophication)
+    ndwiMndwiDiff: 0.07,      // Some spectral divergence (mixed land/water)
+    ndviRiparianMean: 0.42,   // Moderate riparian NDVI (Po Valley woodland patches)
+    ndviDelta3yr: -0.07,      // Gradual 3-year NDVI decline
+    barePixelFraction: 0.09,  // Elevated bare soil in drought summers
+    withdrawalScore: 48,
+    regulatoryScore: 67,
+  },
+  danube: {
+    ndwiMean: 0.08,           // Moderate surface water in the Pannonian section
+    ndwiBaseline: 0.11,       // Historical Danube baseline
+    ndmiMean: 0.15,           // Reasonable soil moisture; degrading in drought years
+    precipPercentile: 38,     // Slightly below average precipitation
+    b04Mean: 0.05,            // Moderate Red reflectance (agricultural runoff)
+    b05b04Ratio: 1.35,        // Moderate Chl-a proxy (eutrophication from agriculture)
+    ndwiMndwiDiff: 0.05,      // Moderate spectral divergence
+    ndviRiparianMean: 0.48,   // Good riparian NDVI (Tisza restoration zones)
+    ndviDelta3yr: -0.04,      // Slow 3-year NDVI decline
+    barePixelFraction: 0.07,  // Modest bare-soil fraction (cropland mosaics)
+    withdrawalScore: 57,
+    regulatoryScore: 72,
+  },
+  ebro: {
+    ndwiMean: 0.03,           // Low surface water (heavily extracted basin)
+    ndwiBaseline: 0.09,       // Historical Ebro surface-water reference
+    ndmiMean: -0.02,          // Dry soils; semi-arid middle basin
+    precipPercentile: 22,     // Below-average precipitation (Mediterranean drought)
+    b04Mean: 0.08,            // Moderate Red reflectance (sediment load)
+    b05b04Ratio: 1.5,         // Elevated Chl-a proxy (Ebro Delta salinity/algae)
+    ndwiMndwiDiff: 0.09,      // Higher spectral divergence (dry mixed landscape)
+    ndviRiparianMean: 0.35,   // Lower riparian NDVI (semi-arid degradation)
+    ndviDelta3yr: -0.09,      // Significant 3-year NDVI decline
+    barePixelFraction: 0.14,  // High bare-pixel fraction (dry steppe landscape)
+    withdrawalScore: 38,
+    regulatoryScore: 64,
   },
   rhine: {
     ndwiMean: 0.14,
@@ -329,62 +357,6 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     barePixelFraction: 0.04,
     withdrawalScore: 69,
     regulatoryScore: 82,
-  },
-  colorado: {
-    ndwiMean: -0.08,
-    ndwiBaseline: 0.10,
-    ndmiMean: -0.12,
-    precipPercentile: 9,
-    b04Mean: 0.10,
-    b05b04Ratio: 1.5,
-    ndwiMndwiDiff: 0.08,
-    ndviRiparianMean: 0.22,
-    ndviDelta3yr: -0.10,
-    barePixelFraction: 0.20,
-    withdrawalScore: 28,
-    regulatoryScore: 55,
-  },
-  indus: {
-    ndwiMean: 0.06,
-    ndwiBaseline: 0.12,
-    ndmiMean: 0.04,
-    precipPercentile: 30,
-    b04Mean: 0.07,
-    b05b04Ratio: 1.3,
-    ndwiMndwiDiff: 0.06,
-    ndviRiparianMean: 0.38,
-    ndviDelta3yr: -0.04,
-    barePixelFraction: 0.09,
-    withdrawalScore: 45,
-    regulatoryScore: 62,
-  },
-  mekong: {
-    ndwiMean: 0.12,
-    ndwiBaseline: 0.15,
-    ndmiMean: 0.22,
-    precipPercentile: 55,
-    b04Mean: 0.06,
-    b05b04Ratio: 1.2,
-    ndwiMndwiDiff: 0.05,
-    ndviRiparianMean: 0.48,
-    ndviDelta3yr: -0.02,
-    barePixelFraction: 0.07,
-    withdrawalScore: 62,
-    regulatoryScore: 70,
-  },
-  amazon: {
-    ndwiMean: 0.28,
-    ndwiBaseline: 0.26,
-    ndmiMean: 0.35,
-    precipPercentile: 62,
-    b04Mean: 0.03,
-    b05b04Ratio: 0.95,
-    ndwiMndwiDiff: 0.02,
-    ndviRiparianMean: 0.70,
-    ndviDelta3yr: -0.01,
-    barePixelFraction: 0.02,
-    withdrawalScore: 84,
-    regulatoryScore: 72,
   },
 }
 

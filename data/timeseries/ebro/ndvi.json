@@ -1,0 +1,207 @@
+{
+  "basinId": "ebro",
+  "index": "ndvi",
+  "generatedAt": "2026-04-27T16:48:13.082Z",
+  "from": "2024-04-27",
+  "to": "2026-04-27",
+  "bbox": [
+    -2,
+    40.5,
+    2.5,
+    43
+  ],
+  "points": [
+    {
+      "date": "2024-04-27",
+      "mean": 0.3699,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3197,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-05-27",
+      "mean": 0.341,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.328,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-06-26",
+      "mean": 0.3754,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.321,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-07-26",
+      "mean": 0.3714,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3266,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-08-25",
+      "mean": 0.3683,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3249,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-09-24",
+      "mean": 0.3962,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3797,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-10-24",
+      "mean": 0.3745,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3496,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-11-23",
+      "mean": 0.3856,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3443,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-12-23",
+      "mean": 0.3644,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3618,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-01-22",
+      "mean": 0.3538,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3053,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-02-21",
+      "mean": 0.3221,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3405,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-03-23",
+      "mean": 0.374,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3447,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-04-22",
+      "mean": 0.4642,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3042,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-05-22",
+      "mean": 0.4266,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3035,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-06-21",
+      "mean": 0.3781,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3179,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-07-21",
+      "mean": 0.2473,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.2216,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-08-20",
+      "mean": 0.3539,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3641,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-09-19",
+      "mean": 0.3425,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3586,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-10-19",
+      "mean": 0.3537,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3473,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-11-18",
+      "mean": 0.3152,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3272,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-12-18",
+      "mean": 0.2959,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3767,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-01-17",
+      "mean": 0.3103,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3728,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-02-16",
+      "mean": 0.4026,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3623,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-03-18",
+      "mean": 0.4052,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3414,
+      "sampleCount": 558114
+    }
+  ]
+}

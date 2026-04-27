@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "generate:snapshots": "bun scripts/generate-score-snapshots.ts",
+    "generate:live-data": "bun scripts/generate-live-snapshots.ts",
     "build": "bun scripts/generate-score-snapshots.ts && next build",
     "start": "next start",
     "lint": "eslint ."

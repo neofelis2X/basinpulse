@@ -82,6 +82,15 @@ export function isCdseConfigured(): boolean {
   return Boolean(process.env.CDSE_CLIENT_ID && process.env.CDSE_CLIENT_SECRET)
 }
 
+/**
+ * Returns true only when both credentials are set AND ENABLE_LIVE_DATA=true.
+ * Use this in API routes to gate live CDSE calls. The generate script uses
+ * isCdseConfigured() directly since it must work without the env flag.
+ */
+export function isLiveDataEnabled(): boolean {
+  return process.env.ENABLE_LIVE_DATA === "true" && isCdseConfigured()
+}
+
 async function getAccessToken(): Promise<string> {
   if (!isCdseConfigured()) throw new CdseConfigError()
 
@@ -136,6 +145,10 @@ export type ProcessImageOpts = {
   maxCloudCoverage?: number
   /** Output format mime type */
   format?: "image/jpeg" | "image/png" | "image/tiff"
+  /** Override fetch timeout in ms (default: 12 000). Use higher values in scripts. */
+  timeoutMs?: number
+  /** Cap the number of input scenes the mosaic draws from (Sentinel Hub dataFilter.maxCount). */
+  maxSceneCount?: number
 }
 
 const DATA_TYPE: Record<NonNullable<ProcessImageOpts["collection"]>, string> = {
@@ -207,6 +220,9 @@ export async function processImage(opts: ProcessImageOpts): Promise<{
   if (collection.startsWith("sentinel-2") && opts.maxCloudCoverage !== undefined) {
     dataFilter.maxCloudCoverage = opts.maxCloudCoverage
   }
+  if (opts.maxSceneCount !== undefined) {
+    dataFilter.maxCount = opts.maxSceneCount
+  }
 
   const payload = {
     input: {
@@ -238,7 +254,7 @@ export async function processImage(opts: ProcessImageOpts): Promise<{
     },
     body: JSON.stringify(payload),
     cache: "no-store",
-  }, { retries: 2, label: "CDSE Processing API request" })
+  }, { retries: 2, timeoutMs: opts.timeoutMs, label: "CDSE Processing API request" })
 
   if (!res.ok) {
     const text = await res.text()
@@ -263,6 +279,8 @@ export type StatsOpts = {
   maxCloudCoverage?: number
   /** Optional Statistical API calculation ids for multi-output evalscripts. */
   outputIds?: string[]
+  /** Override fetch timeout in ms (default: 12 000). Use higher values in scripts. */
+  timeoutMs?: number
 }
 
 export type StatsResponse = {
@@ -338,7 +356,7 @@ export async function getStatistics(opts: StatsOpts): Promise<StatsResponse> {
     },
     body: JSON.stringify(payload),
     cache: "no-store",
-  }, { retries: 2, label: "CDSE Statistical API request" })
+  }, { retries: 2, timeoutMs: opts.timeoutMs, label: "CDSE Statistical API request" })
 
   if (!res.ok) {
     const text = await res.text()

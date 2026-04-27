@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache"
 import {
   getStatistics,
-  isCdseConfigured,
+  isLiveDataEnabled,
   searchStac,
   type BBox,
   type StatsResponse,
@@ -119,7 +119,7 @@ export type LiveScoreResponse = {
   weights: { quantity: 0.45; habitat: 0.35; quality: 0.2 }
 }
 
-const COMBINED_STATS_EVALSCRIPT = `//VERSION=3
+export const COMBINED_STATS_EVALSCRIPT = `//VERSION=3
 function setup() {
   return {
     input: [{ bands: ["B03","B04","B05","B08","B11","dataMask"] }],
@@ -183,10 +183,10 @@ async function _computeLiveScore(basinId: string): Promise<LiveScoreResponse | n
   let sentinel2State: SourceState = {
     status: "not_configured",
     label: "Baseline inputs",
-    detail: "CDSE credentials are not configured; BHS uses deterministic reference inputs.",
+    detail: "Live data is disabled; BHS uses deterministic reference inputs.",
   }
 
-  if (isCdseConfigured()) {
+  if (isLiveDataEnabled()) {
     try {
       cdseStats = await getStatistics({
         bbox: basin.bbox,
@@ -303,7 +303,7 @@ export const getLiveScoreForBasin = unstable_cache(
 )
 
 /** Early vs recent ~6×30d windows over the stats series; trends = sub-score Δ (recent − early). */
-function aggregateStatsToInputPair(
+export function aggregateStatsToInputPair(
   stats: StatsResponse,
   fallback: SatelliteInputs,
 ): { current: SatelliteInputs; prior: SatelliteInputs } {
@@ -367,7 +367,7 @@ function averageOutput(
   return samples > 0 ? weightedTotal / samples : null
 }
 
-function statsToQualitySeries(stats: StatsResponse): QualitySeriesPoint[] {
+export function statsToQualitySeries(stats: StatsResponse): QualitySeriesPoint[] {
   return stats.data.map((row) => ({
     date: row.interval.from.slice(0, 10),
     turbidity: readMean(row, "turbidity"),
@@ -407,7 +407,7 @@ function inputsForInterval(
   }
 }
 
-function buildHistoricalSubScores(
+export function buildHistoricalSubScores(
   stats: StatsResponse,
   fallback: SatelliteInputs,
 ): HistoricalSubScore[] {
