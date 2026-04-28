@@ -704,6 +704,225 @@ export function getProjectsForBasin(basinId: string): StewardshipProject[] {
   return STEWARDSHIP_PROJECTS.filter((p) => p.basinId === basinId)
 }
 
+// ─── IoT Sensor types ────────────────────────────────────────────────────────
+
+export type SensorKind = "flow-gauge" | "turbidity-probe" | "do-sensor" | "soil-moisture" | "water-temperature" | "groundwater-depth"
+
+export type IoTReading = {
+  parameter: string
+  value: number
+  unit: string
+  satelliteProxy: {
+    value: number
+    source: string
+    agreementPct: number
+  }
+  timestamp: string
+}
+
+export type IoTSensor = {
+  id: string
+  basinId: string
+  name: string
+  kind: SensorKind
+  center: [number, number]
+  galileo: { enhanced: boolean; positionAccuracyM: number; certifiedAt: string }
+  readings: IoTReading[]
+  lastUpdated: string
+}
+
+export const IOT_SENSORS: IoTSensor[] = [
+  // ── Rhine ────────────────────────────────────────────────────────────────
+  {
+    id: "rhine-lobith-flow",
+    basinId: "rhine",
+    name: "Lobith Discharge Gauge",
+    kind: "flow-gauge",
+    center: [6.11, 51.85],
+    galileo: { enhanced: true, positionAccuracyM: 0.3, certifiedAt: "2024-11-01T00:00:00Z" },
+    lastUpdated: "2025-04-28T06:00:00Z",
+    readings: [
+      {
+        parameter: "Discharge",
+        value: 1840,
+        unit: "m³/s",
+        satelliteProxy: { value: 1910, source: "Sentinel-1 SAR coherence", agreementPct: 96 },
+        timestamp: "2025-04-28T06:00:00Z",
+      },
+    ],
+  },
+  {
+    id: "rhine-rotterdam-turbidity",
+    basinId: "rhine",
+    name: "Rotterdam Estuary Turbidity Probe",
+    kind: "turbidity-probe",
+    center: [4.48, 51.89],
+    galileo: { enhanced: true, positionAccuracyM: 0.4, certifiedAt: "2024-11-01T00:00:00Z" },
+    lastUpdated: "2025-04-28T06:00:00Z",
+    readings: [
+      {
+        parameter: "Turbidity",
+        value: 18.4,
+        unit: "NTU",
+        satelliteProxy: { value: 19.8, source: "Sentinel-2 B04 reflectance", agreementPct: 93 },
+        timestamp: "2025-04-28T06:00:00Z",
+      },
+    ],
+  },
+  // ── Po ───────────────────────────────────────────────────────────────────
+  {
+    id: "po-pavia-soil-moisture",
+    basinId: "po",
+    name: "Pavia Soil Moisture Probe",
+    kind: "soil-moisture",
+    center: [9.16, 45.19],
+    galileo: { enhanced: true, positionAccuracyM: 0.5, certifiedAt: "2024-10-15T00:00:00Z" },
+    lastUpdated: "2025-04-28T05:30:00Z",
+    readings: [
+      {
+        parameter: "Volumetric Soil Moisture",
+        value: 0.24,
+        unit: "m³/m³",
+        satelliteProxy: { value: 0.22, source: "Sentinel-1 VV/VH backscatter", agreementPct: 91 },
+        timestamp: "2025-04-28T05:30:00Z",
+      },
+    ],
+  },
+  {
+    id: "po-delta-do",
+    basinId: "po",
+    name: "Po Delta DO Sensor",
+    kind: "do-sensor",
+    center: [12.54, 44.89],
+    galileo: { enhanced: true, positionAccuracyM: 0.6, certifiedAt: "2024-10-15T00:00:00Z" },
+    lastUpdated: "2025-04-28T05:30:00Z",
+    readings: [
+      {
+        parameter: "Chlorophyll-a",
+        value: 12.6,
+        unit: "µg/L",
+        satelliteProxy: { value: 11.8, source: "Sentinel-3 OLCI Chl-a retrieval", agreementPct: 94 },
+        timestamp: "2025-04-28T05:30:00Z",
+      },
+    ],
+  },
+  // ── Danube ───────────────────────────────────────────────────────────────
+  {
+    id: "danube-bratislava-flow",
+    basinId: "danube",
+    name: "Bratislava Flow Gauge",
+    kind: "flow-gauge",
+    center: [17.11, 48.14],
+    galileo: { enhanced: true, positionAccuracyM: 0.3, certifiedAt: "2024-09-20T00:00:00Z" },
+    lastUpdated: "2025-04-28T06:00:00Z",
+    readings: [
+      {
+        parameter: "Discharge",
+        value: 2210,
+        unit: "m³/s",
+        satelliteProxy: { value: 2350, source: "Sentinel-1 SAR coherence", agreementPct: 94 },
+        timestamp: "2025-04-28T06:00:00Z",
+      },
+    ],
+  },
+  {
+    id: "danube-iron-gates-turbidity",
+    basinId: "danube",
+    name: "Iron Gates Turbidity Probe",
+    kind: "turbidity-probe",
+    center: [22.55, 44.67],
+    galileo: { enhanced: true, positionAccuracyM: 0.5, certifiedAt: "2024-09-20T00:00:00Z" },
+    lastUpdated: "2025-04-28T06:00:00Z",
+    readings: [
+      {
+        parameter: "Turbidity",
+        value: 22.1,
+        unit: "NTU",
+        satelliteProxy: { value: 24.0, source: "Sentinel-2 B04 reflectance", agreementPct: 92 },
+        timestamp: "2025-04-28T06:00:00Z",
+      },
+    ],
+  },
+  // ── Ebro ─────────────────────────────────────────────────────────────────
+  {
+    id: "ebro-tortosa-flow",
+    basinId: "ebro",
+    name: "Tortosa Discharge Gauge",
+    kind: "flow-gauge",
+    center: [0.52, 40.81],
+    galileo: { enhanced: true, positionAccuracyM: 0.4, certifiedAt: "2024-08-01T00:00:00Z" },
+    lastUpdated: "2025-04-28T05:00:00Z",
+    readings: [
+      {
+        parameter: "Discharge",
+        value: 118,
+        unit: "m³/s",
+        satelliteProxy: { value: 125, source: "Sentinel-1 SAR coherence", agreementPct: 94 },
+        timestamp: "2025-04-28T05:00:00Z",
+      },
+    ],
+  },
+  {
+    id: "ebro-aragon-soil-moisture",
+    basinId: "ebro",
+    name: "Aragón Irrigation Soil Moisture",
+    kind: "soil-moisture",
+    center: [-0.35, 41.62],
+    galileo: { enhanced: true, positionAccuracyM: 0.5, certifiedAt: "2024-08-01T00:00:00Z" },
+    lastUpdated: "2025-04-28T05:00:00Z",
+    readings: [
+      {
+        parameter: "Volumetric Soil Moisture",
+        value: 0.17,
+        unit: "m³/m³",
+        satelliteProxy: { value: 0.18, source: "Sentinel-1 VV/VH backscatter", agreementPct: 94 },
+        timestamp: "2025-04-28T05:00:00Z",
+      },
+    ],
+  },
+  // ── Doñana ───────────────────────────────────────────────────────────────
+  {
+    id: "donana-almonte-groundwater",
+    basinId: "donana",
+    name: "Almonte–Marismas Groundwater Sensor",
+    kind: "groundwater-depth",
+    center: [-6.52, 37.15],
+    galileo: { enhanced: true, positionAccuracyM: 0.4, certifiedAt: "2024-07-10T00:00:00Z" },
+    lastUpdated: "2025-04-28T04:00:00Z",
+    readings: [
+      {
+        parameter: "Groundwater Depth",
+        value: 4.8,
+        unit: "m bgl",
+        satelliteProxy: { value: 5.1, source: "Sentinel-1 InSAR subsidence", agreementPct: 91 },
+        timestamp: "2025-04-28T04:00:00Z",
+      },
+    ],
+  },
+  {
+    id: "donana-guadalquivir-turbidity",
+    basinId: "donana",
+    name: "Guadalquivir Estuary Turbidity Probe",
+    kind: "turbidity-probe",
+    center: [-6.38, 36.92],
+    galileo: { enhanced: true, positionAccuracyM: 0.5, certifiedAt: "2024-07-10T00:00:00Z" },
+    lastUpdated: "2025-04-28T04:00:00Z",
+    readings: [
+      {
+        parameter: "Turbidity",
+        value: 31.4,
+        unit: "NTU",
+        satelliteProxy: { value: 33.2, source: "Sentinel-3 OLCI turbidity", agreementPct: 95 },
+        timestamp: "2025-04-28T04:00:00Z",
+      },
+    ],
+  },
+]
+
+export function getSensorsForBasin(basinId: string): IoTSensor[] {
+  return IOT_SENSORS.filter((s) => s.basinId === basinId)
+}
+
 export function getBasin(id: string): Basin | undefined {
   return BASINS.find((b) => b.id === id)
 }

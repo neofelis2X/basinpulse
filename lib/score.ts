@@ -31,6 +31,12 @@ export type SatelliteInputs = {
   ndviDelta3yr: number
   barePixelFraction: number  // 0–1; fraction of pixels with NDVI < 0.2
 
+  // Sentinel-1 SAR (optional fusion layer)
+  s1SoilMoisturePct?: number  // 0–100 normalised; derived from VV/VH backscatter
+
+  // Sentinel-3 OLCI (optional fusion layer)
+  s3ChlaMgl?: number          // µg/L; proper Chl-a retrieval (replaces B05/B04 proxy when present)
+
   // Full-mode only (modelled, not satellite-derived)
   withdrawalScore?: number   // 0–100; pre-computed extraction pressure score
   regulatoryScore?: number   // 0–100; pre-computed compliance score
@@ -87,14 +93,22 @@ function quantityScore(inp: SatelliteInputs): ComputedSubScore {
   // ERA5 precipitation percentile: both extremes (drought <10, flood >90) are bad
   const precipScore = clamp(100 - Math.abs(inp.precipPercentile - 50) * 2, 0, 100)
 
-  const score = round1(0.50 * ndwiScore + 0.30 * ndmiScore + 0.20 * precipScore)
+  // S1 soil moisture: blend 50/50 with NDMI when available
+  let moistureScore = ndmiScore
+  const moistureInputs: string[] = [`NDMI ${inp.ndmiMean.toFixed(3)} → ${ndmiScore.toFixed(0)}/100`]
+  if (inp.s1SoilMoisturePct !== undefined) {
+    moistureScore = 0.50 * ndmiScore + 0.50 * inp.s1SoilMoisturePct
+    moistureInputs.push(`S1 SAR soil moisture ${inp.s1SoilMoisturePct.toFixed(0)}/100 (fused)`)
+  }
+
+  const score = round1(0.50 * ndwiScore + 0.30 * moistureScore + 0.20 * precipScore)
 
   return {
     score,
     trend: 0,
     inputs: [
       `NDWI ${inp.ndwiMean.toFixed(3)} (baseline ${inp.ndwiBaseline.toFixed(3)}) → ${ndwiScore.toFixed(0)}/100`,
-      `NDMI ${inp.ndmiMean.toFixed(3)} → ${ndmiScore.toFixed(0)}/100`,
+      ...moistureInputs,
       `Precip percentile ${inp.precipPercentile.toFixed(0)}th → ${precipScore.toFixed(0)}/100`,
     ],
   }
@@ -104,8 +118,17 @@ function qualityScore(inp: SatelliteInputs): ComputedSubScore {
   // Turbidity proxy: B04 (Red) reflectance — higher = more turbid
   const turbScore = clamp(100 - linearMap(inp.b04Mean, 0.01, 0.15, 0, 100), 0, 100)
 
-  // Chl-a proxy: B05/B04 ratio — higher = more phytoplankton
-  const chlaScore = clamp(100 - linearMap(inp.b05b04Ratio, 0.8, 2.8, 0, 100), 0, 100)
+  // Chl-a: use S3 OLCI retrieval when available, otherwise S2 B05/B04 proxy
+  let chlaScore: number
+  let chlaInput: string
+  if (inp.s3ChlaMgl !== undefined) {
+    // S3 OLCI: <5 µg/L oligotrophic (excellent), >50 µg/L bloom (very poor)
+    chlaScore = clamp(100 - linearMap(inp.s3ChlaMgl, 2, 50, 0, 100), 0, 100)
+    chlaInput = `S3 OLCI Chl-a ${inp.s3ChlaMgl.toFixed(1)} µg/L → ${chlaScore.toFixed(0)}/100`
+  } else {
+    chlaScore = clamp(100 - linearMap(inp.b05b04Ratio, 0.8, 2.8, 0, 100), 0, 100)
+    chlaInput = `B05/B04 ratio ${inp.b05b04Ratio.toFixed(2)} → Chl-a proxy ${chlaScore.toFixed(0)}/100`
+  }
 
   // Spectral clarity: NDWI − MNDWI divergence; near zero = optically clean water
   const clarityScore = clamp(100 - inp.ndwiMndwiDiff * 500, 0, 100)
@@ -117,7 +140,7 @@ function qualityScore(inp: SatelliteInputs): ComputedSubScore {
     trend: 0,
     inputs: [
       `B04 reflectance ${inp.b04Mean.toFixed(3)} → turbidity ${turbScore.toFixed(0)}/100`,
-      `B05/B04 ratio ${inp.b05b04Ratio.toFixed(2)} → Chl-a ${chlaScore.toFixed(0)}/100`,
+      chlaInput,
       `|NDWI−MNDWI| ${inp.ndwiMndwiDiff.toFixed(3)} → clarity ${clarityScore.toFixed(0)}/100`,
     ],
   }
@@ -301,6 +324,8 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     ndviRiparianMean: 0.27, // Sparse riparian vegetation
     ndviDelta3yr: -0.13,    // Sharp 3-year decline
     barePixelFraction: 0.18,// Significant bare-soil exposure
+    s1SoilMoisturePct: 18,  // Sentinel-1 SAR: very dry soils
+    s3ChlaMgl: 28.4,        // Sentinel-3 OLCI: eutrophic conditions (Guadalquivir)
     withdrawalScore: 22,
     regulatoryScore: 51,
   },
@@ -315,6 +340,8 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     ndviRiparianMean: 0.42,   // Moderate riparian NDVI (Po Valley woodland patches)
     ndviDelta3yr: -0.07,      // Gradual 3-year NDVI decline
     barePixelFraction: 0.09,  // Elevated bare soil in drought summers
+    s1SoilMoisturePct: 34,    // Sentinel-1 SAR: moderate soil moisture
+    s3ChlaMgl: 12.6,          // Sentinel-3 OLCI: mesotrophic (Po Delta)
     withdrawalScore: 48,
     regulatoryScore: 67,
   },
@@ -329,6 +356,8 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     ndviRiparianMean: 0.48,   // Good riparian NDVI (Tisza restoration zones)
     ndviDelta3yr: -0.04,      // Slow 3-year NDVI decline
     barePixelFraction: 0.07,  // Modest bare-soil fraction (cropland mosaics)
+    s1SoilMoisturePct: 46,    // Sentinel-1 SAR: adequate soil moisture
+    s3ChlaMgl: 9.2,           // Sentinel-3 OLCI: mesotrophic (Iron Gates reservoir)
     withdrawalScore: 57,
     regulatoryScore: 72,
   },
@@ -343,6 +372,8 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     ndviRiparianMean: 0.35,   // Lower riparian NDVI (semi-arid degradation)
     ndviDelta3yr: -0.09,      // Significant 3-year NDVI decline
     barePixelFraction: 0.14,  // High bare-pixel fraction (dry steppe landscape)
+    s1SoilMoisturePct: 22,    // Sentinel-1 SAR: very dry (semi-arid stress)
+    s3ChlaMgl: 14.8,          // Sentinel-3 OLCI: mesotrophic-eutrophic (Delta algae)
     withdrawalScore: 38,
     regulatoryScore: 64,
   },
@@ -357,6 +388,8 @@ const DEMO_INPUTS: Record<string, SatelliteInputs> = {
     ndviRiparianMean: 0.58,
     ndviDelta3yr: -0.02,
     barePixelFraction: 0.04,
+    s1SoilMoisturePct: 58,    // Sentinel-1 SAR: good soil moisture
+    s3ChlaMgl: 6.4,           // Sentinel-3 OLCI: oligotrophic-mesotrophic (clean Rhine)
     withdrawalScore: 69,
     regulatoryScore: 82,
   },

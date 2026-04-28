@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ChevronRight, MapPin, Calendar, Users, Leaf, BarChart3 } from "lucide-react"
+import { ChevronRight, MapPin, Calendar, Users, Leaf, BarChart3, Wifi, CheckCircle2, Satellite } from "lucide-react"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
-import { STEWARDSHIP_PROJECTS, getProject, getBasin } from "@/lib/basins"
+import { STEWARDSHIP_PROJECTS, getProject, getBasin, getSensorsForBasin } from "@/lib/basins"
 import { HealthDeltaPanel } from "@/components/projects/health-delta-panel"
 import { SubBasinMapClient } from "@/components/projects/sub-basin-map-client"
 
@@ -47,6 +47,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = getProject(id)
   if (!project) notFound()
   const basin = getBasin(project.basinId)!
+  const basinSensors = getSensorsForBasin(project.basinId)
 
   const dateRange = project.endDate
     ? `${fmtDate(project.startDate)} – ${fmtDate(project.endDate)}`
@@ -130,6 +131,58 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   <HealthDeltaPanel project={project} />
                 </div>
               </section>
+
+              {/* Ground validation */}
+              {basinSensors.length > 0 && (
+                <section>
+                  <SectionHeader icon={Wifi} title="Ground Validation" subtitle="IoT sensors · Galileo/EGNOS certified" />
+                  <div className="mt-4 flex flex-col gap-3">
+                    {basinSensors.map(sensor => {
+                      const reading = sensor.readings[0]
+                      if (!reading) return null
+                      const agPct = reading.satelliteProxy.agreementPct
+                      const agColor = agPct >= 90 ? "var(--rag-green)" : agPct >= 75 ? "var(--rag-amber)" : "var(--rag-red)"
+                      return (
+                        <div key={sensor.id} className="rounded-xl border border-border bg-card p-4">
+                          <div className="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                              <div className="text-xs font-semibold">{sensor.name}</div>
+                              <div className="text-[10px] text-muted-foreground mt-0.5">{reading.parameter}</div>
+                            </div>
+                            <div className="shrink-0 flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary ring-1 ring-inset ring-primary/20">
+                              <Wifi className="h-2.5 w-2.5" />
+                              Galileo ±{sensor.galileo.positionAccuracyM}m
+                            </div>
+                          </div>
+                          <div className="rounded-lg bg-muted/50 px-3 py-2.5 flex flex-col gap-2">
+                            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                              <Satellite className="h-3 w-3 shrink-0" />
+                              {reading.satelliteProxy.source}
+                            </div>
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <div className="flex items-center gap-4">
+                                <span><span className="text-muted-foreground">Satellite: </span><span className="font-medium tabular-nums">{reading.satelliteProxy.value} {reading.unit}</span></span>
+                                <span><span className="text-muted-foreground">In-situ: </span><span className="font-medium tabular-nums">{reading.value} {reading.unit}</span></span>
+                              </div>
+                              <span className="shrink-0 flex items-center gap-1 text-[11px] font-semibold" style={{ color: agColor }}>
+                                <CheckCircle2 className="h-3 w-3" />
+                                {agPct}% agreement
+                              </span>
+                            </div>
+                            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div className="h-full rounded-full" style={{ width: `${agPct}%`, background: agColor }} />
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                      In-situ readings from Galileo/EGNOS-certified IoT devices validate satellite-derived indices.
+                      High agreement confirms satellite-based BHS scoring for CSRD E3-4 discharge evidence.
+                    </p>
+                  </div>
+                </section>
+              )}
             </div>
 
             {/* Right col — delivery card */}

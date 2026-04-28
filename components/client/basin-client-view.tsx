@@ -3,7 +3,8 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import type { Basin } from "@/lib/basins"
-import { getProjectsForBasin } from "@/lib/basins"
+import { getProjectsForBasin, getSensorsForBasin } from "@/lib/basins"
+import { SensorsPanel } from "@/components/client/sensor-panel"
 import { SatelliteImage } from "@/components/satellite-image"
 import { useLiveScoreAutoRefresh } from "@/components/live-score-auto-refresh"
 import { getDemoInputs, type SatelliteInputs } from "@/lib/score"
@@ -11,7 +12,7 @@ import { formatLiveScoreSourceLabel, type LiveScoreResponse, type HistoricalSubS
 import { DataStateBadge } from "@/components/data-state-badge"
 
 // ── types ──────────────────────────────────────────────────────────────────
-type Tab = "health" | "compliance" | "trends" | "alerts" | "sites" | "steward"
+type Tab = "health" | "compliance" | "trends" | "alerts" | "sensors" | "steward"
 type Layer = "ndwi" | "ndvi" | "mndwi" | "true"
 type Persona = "sustain" | "procure"
 
@@ -21,7 +22,7 @@ const TABS: { id: Tab; name: string; badge?: number }[] = [
   { id: "compliance", name: "Compliance" },
   { id: "trends",     name: "Trends" },
   { id: "alerts",     name: "Alerts" },
-  { id: "sites",      name: "Sites" },
+  { id: "sensors",    name: "Sensors" },
   { id: "steward",    name: "Stewardship" },
 ]
 
@@ -609,50 +610,6 @@ function AlertsPanel({ basin, liveScore }: { basin: Basin; liveScore?: LiveScore
 }
 
 // ══════════════════════════════════════════════════════════════════════════
-// Panel: Sites
-// ══════════════════════════════════════════════════════════════════════════
-function SitesPanel({ basin }: { basin: Basin }) {
-  const totalExp = basin.assets.reduce((s, a) => s + a.exposureUsdM, 0)
-  return (
-    <>
-      <div style={S.section}>
-        <div style={S.railH}><span>Sites in basin</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{basin.assets.length} mapped</span></div>
-        <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-          {[
-            { label: "Assets", val: basin.assets.length },
-            { label: "Red", val: basin.assets.filter(a => a.status === "red").length },
-            { label: "Exposure", val: `$${totalExp}M` },
-          ].map(k => (
-            <div key={k.label} style={{ flex: 1, ...S.kpi }}>
-              <div style={{ fontSize: 10, color: INK[4] }}>{k.label}</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: INK[1] }}>{k.val}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div style={S.section}>
-        <div style={S.railH}><span>All sites</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>exposure · risk</span></div>
-        {basin.assets.map(a => {
-          const c = RAG_COLOR[a.status]
-          return (
-            <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: c, flexShrink: 0 }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: INK[1], overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name}</div>
-                <div style={{ fontSize: 10, color: INK[3] }}>{a.type} · ${a.exposureUsdM}M</div>
-              </div>
-              <div style={{ textAlign: "right", flexShrink: 0 }}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: c, fontVariantNumeric: "tabular-nums" }}>{a.score}</div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </>
-  )
-}
-
-// ══════════════════════════════════════════════════════════════════════════
 // Panel: Stewardship
 // ══════════════════════════════════════════════════════════════════════════
 const STATUS_PROGRESS: Record<string, number> = { active: 50, completed: 100, planned: 5 }
@@ -739,11 +696,12 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
   const [overlay, setOverlay] = useState<Layer>("true")
   const [opacity, setOpacity] = useState(0.85)
   const [timeIdx, setTimeIdx] = useState(TIMELINE.length - 1)
-  const [showSites, setShowSites]       = useState(true)
   const [showProjects, setShowProjects] = useState(true)
+  const [showSensors, setShowSensors]   = useState(true)
   const [compare, setCompare]           = useState(false)
 
   const basinProjects = getProjectsForBasin(basin.id)
+  const basinSensors  = getSensorsForBasin(basin.id)
 
   const displayBasin = hydratedScore
     ? {
@@ -833,20 +791,6 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
             })
             return (
               <>
-                {/* Asset site markers */}
-                {showSites && displayBasin.assets.map(a => {
-                  const c = RAG_COLOR[a.status]
-                  const { px, py } = pos(a.center)
-                  return (
-                    <div key={a.id} style={{ position: "absolute", left: `${px}%`, top: `${py}%`, transform: "translate(-50%,-50%)", cursor: "pointer", zIndex: 10 }}>
-                      <div style={{ width: 12, height: 12, borderRadius: "50%", background: c, border: "2px solid #fff", boxShadow: "0 1px 4px rgba(0,0,0,0.4)" }} />
-                      <div style={{ position: "absolute", top: 15, left: "50%", transform: "translateX(-50%)", fontSize: 9, fontWeight: 600, color: "#0d1b2a", background: "rgba(255,255,255,0.92)", borderRadius: 4, padding: "1px 4px", whiteSpace: "nowrap", boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}>
-                        {a.name.split(" ").slice(0, 2).join(" ")}
-                      </div>
-                    </div>
-                  )
-                })}
-
                 {/* Restoration project markers — green diamond */}
                 {showProjects && basinProjects.map(p => {
                   const { px, py } = pos(p.center)
@@ -859,6 +803,20 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
                         {p.name.split(" ").slice(0, 3).join(" ")}
                       </div>
                     </Link>
+                  )
+                })}
+
+                {/* IoT sensor markers — white triangle ▲ */}
+                {showSensors && basinSensors.map(s => {
+                  const { px, py } = pos(s.center)
+                  return (
+                    <button key={s.id} onClick={() => setTab("sensors")} style={{ position: "absolute", left: `${px}%`, top: `${py}%`, transform: "translate(-50%,-50%)", cursor: "pointer", zIndex: 12, background: "none", border: "none", padding: 0 }}>
+                      {/* Triangle */}
+                      <div style={{ width: 0, height: 0, borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderBottom: "12px solid rgba(255,255,255,0.92)", filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.5))" }} />
+                      <div style={{ position: "absolute", top: 14, left: "50%", transform: "translateX(-50%)", fontSize: 8, fontWeight: 600, color: "#fff", background: "rgba(13,27,42,0.82)", borderRadius: 3, padding: "1px 4px", whiteSpace: "nowrap" }}>
+                        {s.name.split(" ").slice(0, 2).join(" ")}
+                      </div>
+                    </button>
                   )
                 })}
               </>
@@ -933,7 +891,15 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
             {tab === "compliance" && <CompliancePanel basin={displayBasin} />}
             {tab === "trends"     && <TrendsPanel basin={displayBasin} liveScore={hydratedScore} />}
             {tab === "alerts"     && <AlertsPanel basin={displayBasin} liveScore={hydratedScore} />}
-            {tab === "sites"      && <SitesPanel basin={displayBasin} />}
+            {tab === "sensors"    && (
+              <div style={S.section}>
+                <div style={{ ...S.railH, marginBottom: 12 }}>
+                  <span>IoT Ground Truth</span>
+                  <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>Galileo/EGNOS certified</span>
+                </div>
+                <SensorsPanel sensors={basinSensors} />
+              </div>
+            )}
             {tab === "steward"    && <StewardPanel basin={displayBasin} />}
           </div>
         </div>
@@ -955,9 +921,9 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
 
         {/* Toggles */}
         {[
-          { label: "Compare",  active: compare,       set: () => setCompare(v => !v) },
-          { label: "Sites",    active: showSites,     set: () => setShowSites(v => !v) },
-          { label: "Projects", active: showProjects,  set: () => setShowProjects(v => !v) },
+          { label: "Compare",  active: compare,      set: () => setCompare(v => !v) },
+          { label: "Projects", active: showProjects, set: () => setShowProjects(v => !v) },
+          { label: "Sensors",  active: showSensors,  set: () => setShowSensors(v => !v) },
         ].map(btn => (
           <button key={btn.label} onClick={btn.set}
             style={{ fontSize: 10, fontWeight: 600, padding: "3px 9px", borderRadius: 6, border: `1px solid ${btn.active ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.08)"}`, cursor: "pointer", background: btn.active ? "rgba(255,255,255,0.12)" : "transparent", color: btn.active ? "#fff" : "rgba(255,255,255,0.45)", transition: "all 0.12s" }}>

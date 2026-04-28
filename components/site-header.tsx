@@ -20,9 +20,6 @@ export function SiteHeader() {
           <Link href="/portfolio" className="hover:text-foreground">
             Portfolio
           </Link>
-          <Link href="/compare" className="hover:text-foreground">
-            Compare
-          </Link>
           <Link href="/projects" className="hover:text-foreground">
             Projects
           </Link>

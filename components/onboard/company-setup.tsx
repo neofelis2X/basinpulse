@@ -338,8 +338,8 @@ export function CompanySetup() {
                 <Link href="/portfolio">Open full portfolio</Link>
               </Button>
               <Button size="sm" asChild>
-                <Link href="/compare">
-                  Compare top basins
+                <Link href="/portfolio">
+                  View selected basins
                   <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>

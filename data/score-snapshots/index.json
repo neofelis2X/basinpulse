@@ -1,25 +1,26 @@
 {
-  "generatedAt": "2026-04-28T15:53:21.307Z",
+  "generatedAt": "2026-04-28T16:09:48.779Z",
   "strategy": "build_demo_constants",
   "snapshots": [
     {
       "basinId": "rhine",
       "score": {
         "quantity": {
-          "score": 38.7,
+          "score": 37.8,
           "trend": 0,
           "inputs": [
             "NDWI 0.140 (baseline 0.180) → 6/100",
             "NDMI 0.200 → 64/100",
+            "S1 SAR soil moisture 58/100 (fused)",
             "Precip percentile 42th → 84/100"
           ]
         },
         "quality": {
-          "score": 82.4,
+          "score": 84.5,
           "trend": 0,
           "inputs": [
             "B04 reflectance 0.040 → turbidity 79/100",
-            "B05/B04 ratio 1.10 → Chl-a 85/100",
+            "S3 OLCI Chl-a 6.4 µg/L → 91/100",
             "|NDWI−MNDWI| 0.030 → clarity 85/100"
           ]
         },
@@ -45,16 +46,16 @@
         {
           "key": "quantity",
           "label": "Water quantity",
-          "score": 38.7,
+          "score": 37.8,
           "trend": 0,
-          "description": "NDWI 0.140 (baseline 0.180) → 6/100 · NDMI 0.200 → 64/100 · Precip percentile 42th → 84/100"
+          "description": "NDWI 0.140 (baseline 0.180) → 6/100 · NDMI 0.200 → 64/100 · S1 SAR soil moisture 58/100 (fused) · Precip percentile 42th → 84/100"
         },
         {
           "key": "quality",
           "label": "Water quality",
-          "score": 82.4,
+          "score": 84.5,
           "trend": 0,
-          "description": "B04 reflectance 0.040 → turbidity 79/100 · B05/B04 ratio 1.10 → Chl-a 85/100 · |NDWI−MNDWI| 0.030 → clarity 85/100"
+          "description": "B04 reflectance 0.040 → turbidity 79/100 · S3 OLCI Chl-a 6.4 µg/L → 91/100 · |NDWI−MNDWI| 0.030 → clarity 85/100"
         },
         {
           "key": "habitat",
@@ -89,6 +90,8 @@
         "ndviRiparianMean": 0.58,
         "ndviDelta3yr": -0.02,
         "barePixelFraction": 0.04,
+        "s1SoilMoisturePct": 58,
+        "s3ChlaMgl": 6.4,
         "withdrawalScore": 69,
         "regulatoryScore": 82
       },
@@ -132,7 +135,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-28T15:53:21.307Z",
+        "computedAt": "2026-04-28T16:09:48.779Z",
         "bbox": [
           5.5,
           47,
@@ -147,7 +150,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "e45cc8e9",
+          "hash": "91e131cd",
           "outputs": [
             "computed-bhs"
           ]
@@ -160,7 +163,7 @@
           "kind": "drought",
           "severity": "medium",
           "title": "Snapshot surface-water deficit",
-          "summary": "Build snapshot quantity score 38.7/100.",
+          "summary": "Build snapshot quantity score 37.8/100.",
           "source": "Build-time score snapshot",
           "date": "2026-04-28"
         }
@@ -174,7 +177,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-28T15:53:21.307Z",
+        "generatedAt": "2026-04-28T16:09:48.779Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -183,20 +186,21 @@
       "basinId": "po",
       "score": {
         "quantity": {
-          "score": 23.7,
+          "score": 22.6,
           "trend": 0,
           "inputs": [
             "NDWI 0.050 (baseline 0.120) → 0/100",
             "NDMI 0.080 → 42/100",
+            "S1 SAR soil moisture 34/100 (fused)",
             "Precip percentile 28th → 56/100"
           ]
         },
         "quality": {
-          "score": 66.5,
+          "score": 69.2,
           "trend": 0,
           "inputs": [
             "B04 reflectance 0.060 → turbidity 64/100",
-            "B05/B04 ratio 1.40 → Chl-a 70/100",
+            "S3 OLCI Chl-a 12.6 µg/L → 78/100",
             "|NDWI−MNDWI| 0.070 → clarity 65/100"
           ]
         },
@@ -222,16 +226,16 @@
         {
           "key": "quantity",
           "label": "Water quantity",
-          "score": 23.7,
+          "score": 22.6,
           "trend": 0,
-          "description": "NDWI 0.050 (baseline 0.120) → 0/100 · NDMI 0.080 → 42/100 · Precip percentile 28th → 56/100"
+          "description": "NDWI 0.050 (baseline 0.120) → 0/100 · NDMI 0.080 → 42/100 · S1 SAR soil moisture 34/100 (fused) · Precip percentile 28th → 56/100"
         },
         {
           "key": "quality",
           "label": "Water quality",
-          "score": 66.5,
+          "score": 69.2,
           "trend": 0,
-          "description": "B04 reflectance 0.060 → turbidity 64/100 · B05/B04 ratio 1.40 → Chl-a 70/100 · |NDWI−MNDWI| 0.070 → clarity 65/100"
+          "description": "B04 reflectance 0.060 → turbidity 64/100 · S3 OLCI Chl-a 12.6 µg/L → 78/100 · |NDWI−MNDWI| 0.070 → clarity 65/100"
         },
         {
           "key": "habitat",
@@ -266,6 +270,8 @@
         "ndviRiparianMean": 0.42,
         "ndviDelta3yr": -0.07,
         "barePixelFraction": 0.09,
+        "s1SoilMoisturePct": 34,
+        "s3ChlaMgl": 12.6,
         "withdrawalScore": 48,
         "regulatoryScore": 67
       },
@@ -309,7 +315,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-28T15:53:21.307Z",
+        "computedAt": "2026-04-28T16:09:48.779Z",
         "bbox": [
           6.5,
           44,
@@ -324,7 +330,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "4b7e50ee",
+          "hash": "cb4658ca",
           "outputs": [
             "computed-bhs"
           ]
@@ -337,7 +343,7 @@
           "kind": "drought",
           "severity": "high",
           "title": "Snapshot surface-water deficit",
-          "summary": "Build snapshot quantity score 23.7/100.",
+          "summary": "Build snapshot quantity score 22.6/100.",
           "source": "Build-time score snapshot",
           "date": "2026-04-28"
         },
@@ -360,7 +366,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-28T15:53:21.307Z",
+        "generatedAt": "2026-04-28T16:09:48.779Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -369,20 +375,21 @@
       "basinId": "danube",
       "score": {
         "quantity": {
-          "score": 31.6,
+          "score": 30.3,
           "trend": 0,
           "inputs": [
             "NDWI 0.080 (baseline 0.110) → 0/100",
             "NDMI 0.150 → 55/100",
+            "S1 SAR soil moisture 46/100 (fused)",
             "Precip percentile 38th → 76/100"
           ]
         },
         "quality": {
-          "score": 72.7,
+          "score": 77.1,
           "trend": 0,
           "inputs": [
             "B04 reflectance 0.050 → turbidity 71/100",
-            "B05/B04 ratio 1.35 → Chl-a 73/100",
+            "S3 OLCI Chl-a 9.2 µg/L → 85/100",
             "|NDWI−MNDWI| 0.050 → clarity 75/100"
           ]
         },
@@ -395,12 +402,12 @@
             "Bare fraction 7.0% → 60/100"
           ]
         },
-        "bhs": 48.2,
+        "bhs": 48.5,
         "status": "amber",
         "mode": "hackathon"
       },
       "headline": {
-        "score": 48.2,
+        "score": 48.5,
         "status": "amber",
         "trend": -0.7
       },
@@ -408,16 +415,16 @@
         {
           "key": "quantity",
           "label": "Water quantity",
-          "score": 31.6,
+          "score": 30.3,
           "trend": 0,
-          "description": "NDWI 0.080 (baseline 0.110) → 0/100 · NDMI 0.150 → 55/100 · Precip percentile 38th → 76/100"
+          "description": "NDWI 0.080 (baseline 0.110) → 0/100 · NDMI 0.150 → 55/100 · S1 SAR soil moisture 46/100 (fused) · Precip percentile 38th → 76/100"
         },
         {
           "key": "quality",
           "label": "Water quality",
-          "score": 72.7,
+          "score": 77.1,
           "trend": 0,
-          "description": "B04 reflectance 0.050 → turbidity 71/100 · B05/B04 ratio 1.35 → Chl-a 73/100 · |NDWI−MNDWI| 0.050 → clarity 75/100"
+          "description": "B04 reflectance 0.050 → turbidity 71/100 · S3 OLCI Chl-a 9.2 µg/L → 85/100 · |NDWI−MNDWI| 0.050 → clarity 75/100"
         },
         {
           "key": "habitat",
@@ -452,6 +459,8 @@
         "ndviRiparianMean": 0.48,
         "ndviDelta3yr": -0.04,
         "barePixelFraction": 0.07,
+        "s1SoilMoisturePct": 46,
+        "s3ChlaMgl": 9.2,
         "withdrawalScore": 57,
         "regulatoryScore": 72
       },
@@ -495,7 +504,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-28T15:53:21.307Z",
+        "computedAt": "2026-04-28T16:09:48.779Z",
         "bbox": [
           16.5,
           45.5,
@@ -510,7 +519,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "a7ce3ab0",
+          "hash": "ae1027c8",
           "outputs": [
             "computed-bhs"
           ]
@@ -523,7 +532,7 @@
           "kind": "drought",
           "severity": "high",
           "title": "Snapshot surface-water deficit",
-          "summary": "Build snapshot quantity score 31.6/100.",
+          "summary": "Build snapshot quantity score 30.3/100.",
           "source": "Build-time score snapshot",
           "date": "2026-04-28"
         }
@@ -537,7 +546,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-28T15:53:21.307Z",
+        "generatedAt": "2026-04-28T16:09:48.779Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -546,20 +555,21 @@
       "basinId": "ebro",
       "score": {
         "quantity": {
-          "score": 15.9,
+          "score": 15.6,
           "trend": 0,
           "inputs": [
             "NDWI 0.030 (baseline 0.090) → 0/100",
             "NDMI -0.020 → 24/100",
+            "S1 SAR soil moisture 22/100 (fused)",
             "Precip percentile 22th → 44/100"
           ]
         },
         "quality": {
-          "score": 56.5,
+          "score": 59.4,
           "trend": 0,
           "inputs": [
             "B04 reflectance 0.080 → turbidity 50/100",
-            "B05/B04 ratio 1.50 → Chl-a 65/100",
+            "S3 OLCI Chl-a 14.8 µg/L → 73/100",
             "|NDWI−MNDWI| 0.090 → clarity 55/100"
           ]
         },
@@ -572,12 +582,12 @@
             "Bare fraction 14.0% → 31/100"
           ]
         },
-        "bhs": 30.8,
+        "bhs": 31.3,
         "status": "red",
         "mode": "hackathon"
       },
       "headline": {
-        "score": 30.8,
+        "score": 31.3,
         "status": "red",
         "trend": -1.6
       },
@@ -585,16 +595,16 @@
         {
           "key": "quantity",
           "label": "Water quantity",
-          "score": 15.9,
+          "score": 15.6,
           "trend": 0,
-          "description": "NDWI 0.030 (baseline 0.090) → 0/100 · NDMI -0.020 → 24/100 · Precip percentile 22th → 44/100"
+          "description": "NDWI 0.030 (baseline 0.090) → 0/100 · NDMI -0.020 → 24/100 · S1 SAR soil moisture 22/100 (fused) · Precip percentile 22th → 44/100"
         },
         {
           "key": "quality",
           "label": "Water quality",
-          "score": 56.5,
+          "score": 59.4,
           "trend": 0,
-          "description": "B04 reflectance 0.080 → turbidity 50/100 · B05/B04 ratio 1.50 → Chl-a 65/100 · |NDWI−MNDWI| 0.090 → clarity 55/100"
+          "description": "B04 reflectance 0.080 → turbidity 50/100 · S3 OLCI Chl-a 14.8 µg/L → 73/100 · |NDWI−MNDWI| 0.090 → clarity 55/100"
         },
         {
           "key": "habitat",
@@ -629,6 +639,8 @@
         "ndviRiparianMean": 0.35,
         "ndviDelta3yr": -0.09,
         "barePixelFraction": 0.14,
+        "s1SoilMoisturePct": 22,
+        "s3ChlaMgl": 14.8,
         "withdrawalScore": 38,
         "regulatoryScore": 64
       },
@@ -672,7 +684,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-28T15:53:21.307Z",
+        "computedAt": "2026-04-28T16:09:48.779Z",
         "bbox": [
           -2,
           40.5,
@@ -687,7 +699,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "34bd7e3b",
+          "hash": "139e9133",
           "outputs": [
             "computed-bhs"
           ]
@@ -700,7 +712,7 @@
           "kind": "drought",
           "severity": "high",
           "title": "Snapshot surface-water deficit",
-          "summary": "Build snapshot quantity score 15.9/100.",
+          "summary": "Build snapshot quantity score 15.6/100.",
           "source": "Build-time score snapshot",
           "date": "2026-04-28"
         },
@@ -723,7 +735,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-28T15:53:21.307Z",
+        "generatedAt": "2026-04-28T16:09:48.779Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -732,20 +744,21 @@
       "basinId": "donana",
       "score": {
         "quantity": {
-          "score": 8.2,
+          "score": 9,
           "trend": 0,
           "inputs": [
             "NDWI -0.040 (baseline 0.180) → 0/100",
             "NDMI -0.080 → 13/100",
+            "S1 SAR soil moisture 18/100 (fused)",
             "Precip percentile 11th → 22/100"
           ]
         },
         "quality": {
-          "score": 31.2,
+          "score": 34.7,
           "trend": 0,
           "inputs": [
             "B04 reflectance 0.110 → turbidity 29/100",
-            "B05/B04 ratio 2.10 → Chl-a 35/100",
+            "S3 OLCI Chl-a 28.4 µg/L → 45/100",
             "|NDWI−MNDWI| 0.140 → clarity 30/100"
           ]
         },
@@ -758,12 +771,12 @@
             "Bare fraction 18.0% → 17/100"
           ]
         },
-        "bhs": 17.9,
+        "bhs": 19,
         "status": "red",
         "mode": "hackathon"
       },
       "headline": {
-        "score": 17.9,
+        "score": 19,
         "status": "red",
         "trend": -2.3
       },
@@ -771,16 +784,16 @@
         {
           "key": "quantity",
           "label": "Water quantity",
-          "score": 8.2,
+          "score": 9,
           "trend": 0,
-          "description": "NDWI -0.040 (baseline 0.180) → 0/100 · NDMI -0.080 → 13/100 · Precip percentile 11th → 22/100"
+          "description": "NDWI -0.040 (baseline 0.180) → 0/100 · NDMI -0.080 → 13/100 · S1 SAR soil moisture 18/100 (fused) · Precip percentile 11th → 22/100"
         },
         {
           "key": "quality",
           "label": "Water quality",
-          "score": 31.2,
+          "score": 34.7,
           "trend": 0,
-          "description": "B04 reflectance 0.110 → turbidity 29/100 · B05/B04 ratio 2.10 → Chl-a 35/100 · |NDWI−MNDWI| 0.140 → clarity 30/100"
+          "description": "B04 reflectance 0.110 → turbidity 29/100 · S3 OLCI Chl-a 28.4 µg/L → 45/100 · |NDWI−MNDWI| 0.140 → clarity 30/100"
         },
         {
           "key": "habitat",
@@ -815,6 +828,8 @@
         "ndviRiparianMean": 0.27,
         "ndviDelta3yr": -0.13,
         "barePixelFraction": 0.18,
+        "s1SoilMoisturePct": 18,
+        "s3ChlaMgl": 28.4,
         "withdrawalScore": 22,
         "regulatoryScore": 51
       },
@@ -858,7 +873,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-28T15:53:21.307Z",
+        "computedAt": "2026-04-28T16:09:48.779Z",
         "bbox": [
           -7.2,
           36.7,
@@ -873,7 +888,7 @@
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "f523a316",
+          "hash": "3dfad922",
           "outputs": [
             "computed-bhs"
           ]
@@ -886,7 +901,7 @@
           "kind": "drought",
           "severity": "high",
           "title": "Snapshot surface-water deficit",
-          "summary": "Build snapshot quantity score 8.2/100.",
+          "summary": "Build snapshot quantity score 9/100.",
           "source": "Build-time score snapshot",
           "date": "2026-04-28"
         },
@@ -895,7 +910,7 @@
           "kind": "pollution",
           "severity": "high",
           "title": "Snapshot water-quality proxy elevated",
-          "summary": "Build snapshot quality score 31.2/100.",
+          "summary": "Build snapshot quality score 34.7/100.",
           "source": "Build-time score snapshot",
           "date": "2026-04-28"
         },
@@ -918,7 +933,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-28T15:53:21.307Z",
+        "generatedAt": "2026-04-28T16:09:48.779Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
