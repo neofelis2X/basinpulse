@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-04-27T19:57:11.729Z",
+  "generatedAt": "2026-04-28T15:53:21.307Z",
   "strategy": "build_demo_constants",
   "snapshots": [
     {
@@ -132,7 +132,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T19:57:11.729Z",
+        "computedAt": "2026-04-28T15:53:21.307Z",
         "bbox": [
           5.5,
           47,
@@ -140,14 +140,14 @@
           52
         ],
         "dateRange": [
-          "2023-04-27",
-          "2026-04-27"
+          "2023-04-28",
+          "2026-04-28"
         ],
         "aggregationInterval": "snapshot",
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "f75d2681",
+          "hash": "e45cc8e9",
           "outputs": [
             "computed-bhs"
           ]
@@ -162,7 +162,7 @@
           "title": "Snapshot surface-water deficit",
           "summary": "Build snapshot quantity score 38.7/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         }
       ],
       "qualitySeries": [],
@@ -174,7 +174,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T19:57:11.729Z",
+        "generatedAt": "2026-04-28T15:53:21.307Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -309,7 +309,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T19:57:11.729Z",
+        "computedAt": "2026-04-28T15:53:21.307Z",
         "bbox": [
           6.5,
           44,
@@ -317,14 +317,14 @@
           46
         ],
         "dateRange": [
-          "2023-04-27",
-          "2026-04-27"
+          "2023-04-28",
+          "2026-04-28"
         ],
         "aggregationInterval": "snapshot",
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "594daa2a",
+          "hash": "4b7e50ee",
           "outputs": [
             "computed-bhs"
           ]
@@ -339,7 +339,7 @@
           "title": "Snapshot surface-water deficit",
           "summary": "Build snapshot quantity score 23.7/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         },
         {
           "id": "po-snapshot-habitat",
@@ -348,7 +348,7 @@
           "title": "Snapshot riparian habitat stress",
           "summary": "Build snapshot habitat score 46.3/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         }
       ],
       "qualitySeries": [],
@@ -360,7 +360,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T19:57:11.729Z",
+        "generatedAt": "2026-04-28T15:53:21.307Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -495,7 +495,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T19:57:11.729Z",
+        "computedAt": "2026-04-28T15:53:21.307Z",
         "bbox": [
           16.5,
           45.5,
@@ -503,14 +503,14 @@
           48.5
         ],
         "dateRange": [
-          "2023-04-27",
-          "2026-04-27"
+          "2023-04-28",
+          "2026-04-28"
         ],
         "aggregationInterval": "snapshot",
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "2603f05c",
+          "hash": "a7ce3ab0",
           "outputs": [
             "computed-bhs"
           ]
@@ -525,7 +525,7 @@
           "title": "Snapshot surface-water deficit",
           "summary": "Build snapshot quantity score 31.6/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         }
       ],
       "qualitySeries": [],
@@ -537,7 +537,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T19:57:11.729Z",
+        "generatedAt": "2026-04-28T15:53:21.307Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -672,7 +672,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T19:57:11.729Z",
+        "computedAt": "2026-04-28T15:53:21.307Z",
         "bbox": [
           -2,
           40.5,
@@ -680,14 +680,14 @@
           43
         ],
         "dateRange": [
-          "2023-04-27",
-          "2026-04-27"
+          "2023-04-28",
+          "2026-04-28"
         ],
         "aggregationInterval": "snapshot",
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "1a91824b",
+          "hash": "34bd7e3b",
           "outputs": [
             "computed-bhs"
           ]
@@ -702,7 +702,7 @@
           "title": "Snapshot surface-water deficit",
           "summary": "Build snapshot quantity score 15.9/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         },
         {
           "id": "ebro-snapshot-habitat",
@@ -711,7 +711,7 @@
           "title": "Snapshot riparian habitat stress",
           "summary": "Build snapshot habitat score 35.3/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         }
       ],
       "qualitySeries": [],
@@ -723,7 +723,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T19:57:11.729Z",
+        "generatedAt": "2026-04-28T15:53:21.307Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }
@@ -858,7 +858,7 @@
       },
       "provenance": {
         "methodology": "bhs-v0.5.0",
-        "computedAt": "2026-04-27T19:57:11.729Z",
+        "computedAt": "2026-04-28T15:53:21.307Z",
         "bbox": [
           -7.2,
           36.7,
@@ -866,14 +866,14 @@
           37.7
         ],
         "dateRange": [
-          "2023-04-27",
-          "2026-04-27"
+          "2023-04-28",
+          "2026-04-28"
         ],
         "aggregationInterval": "snapshot",
         "resolutionMeters": 0,
         "evalscript": {
           "id": "build-demo-snapshot-v1",
-          "hash": "6e6c2b22",
+          "hash": "f523a316",
           "outputs": [
             "computed-bhs"
           ]
@@ -888,7 +888,7 @@
           "title": "Snapshot surface-water deficit",
           "summary": "Build snapshot quantity score 8.2/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         },
         {
           "id": "donana-snapshot-quality",
@@ -897,7 +897,7 @@
           "title": "Snapshot water-quality proxy elevated",
           "summary": "Build snapshot quality score 31.2/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         },
         {
           "id": "donana-snapshot-habitat",
@@ -906,7 +906,7 @@
           "title": "Snapshot riparian habitat stress",
           "summary": "Build snapshot habitat score 22.8/100.",
           "source": "Build-time score snapshot",
-          "date": "2026-04-27"
+          "date": "2026-04-28"
         }
       ],
       "qualitySeries": [],
@@ -918,7 +918,7 @@
         "quality": 0.2
       },
       "snapshot": {
-        "generatedAt": "2026-04-27T19:57:11.729Z",
+        "generatedAt": "2026-04-28T15:53:21.307Z",
         "strategy": "build_demo_constants",
         "freshnessLabel": "Snapshot generated from build-time baseline reference inputs"
       }

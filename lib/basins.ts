@@ -355,6 +355,355 @@ export const BASINS: Basin[] = [
   },
 ]
 
+export type ProjectStatus = "active" | "completed" | "planned"
+export type ProjectCategory =
+  | "wetland-restoration"
+  | "riparian-buffer"
+  | "irrigation-efficiency"
+  | "floodplain-reconnection"
+  | "reforestation"
+  | "pollution-control"
+
+export type HealthDelta = {
+  quantity: number
+  quality: number
+  habitat: number
+  /** Pre-computed composite: quantity×0.45 + quality×0.20 + habitat×0.35 */
+  overall: number
+}
+
+export type StewardshipProject = {
+  id: string
+  name: string
+  basinId: string
+  subBasinName: string
+  subBasinHybCode: string
+  category: ProjectCategory
+  description: string
+  operator: string
+  partner: string
+  startDate: string
+  endDate?: string
+  status: ProjectStatus
+  budget: string
+  areaHa: number
+  deliveredMetric: string
+  baselineScores: { quantity: number; quality: number; habitat: number }
+  healthDelta: HealthDelta
+  center: [number, number]
+}
+
+function delta(q: number, qlt: number, h: number): HealthDelta {
+  return { quantity: q, quality: qlt, habitat: h, overall: Math.round(q * 0.45 + qlt * 0.20 + h * 0.35) }
+}
+
+export const STEWARDSHIP_PROJECTS: StewardshipProject[] = [
+  // ── Rhine ────────────────────────────────────────────────────────────────
+  {
+    id: "rhine-floodplain-cologne",
+    name: "Cologne Floodplain Reconnection",
+    basinId: "rhine",
+    subBasinName: "Niederrhein",
+    subBasinHybCode: "2020045080",
+    category: "floodplain-reconnection",
+    description: "Breaching of historical embankments to reconnect 480 ha of Rhine floodplain near Cologne, restoring natural flood retention and riparian habitat.",
+    operator: "Wasser- und Schifffahrtsamt Rhein",
+    partner: "WWF Deutschland / NRW Umweltministerium",
+    startDate: "2023-04-01",
+    status: "active",
+    budget: "€ 3.2M",
+    areaHa: 480,
+    deliveredMetric: "480 ha floodplain reconnected; est. 2.1 hm³ retention capacity restored",
+    baselineScores: { quantity: 64, quality: 78, habitat: 74 },
+    healthDelta: delta(6, 3, 14),
+    center: [6.95, 50.95],
+  },
+  {
+    id: "rhine-riparian-mainz",
+    name: "Mainz–Wiesbaden Riparian Buffer Strips",
+    basinId: "rhine",
+    subBasinName: "Mittelrhein",
+    subBasinHybCode: "2020044920",
+    category: "riparian-buffer",
+    description: "Establishment of 12 km of native riparian buffer strips along the Middle Rhine, filtering agricultural runoff and improving bank habitat.",
+    operator: "Struktur- und Genehmigungsdirektion Süd",
+    partner: "NABU Rheinland-Pfalz",
+    startDate: "2022-09-01",
+    endDate: "2024-06-30",
+    status: "completed",
+    budget: "€ 1.1M",
+    areaHa: 95,
+    deliveredMetric: "12 km buffer strips established; nitrate load reduction ~18%",
+    baselineScores: { quantity: 64, quality: 78, habitat: 74 },
+    healthDelta: delta(2, 5, 10),
+    center: [8.15, 50.0],
+  },
+  {
+    id: "rhine-gravel-bar-upper",
+    name: "Upper Rhine Gravel Bar Rehabilitation",
+    basinId: "rhine",
+    subBasinName: "Oberrhein",
+    subBasinHybCode: "2020044760",
+    category: "wetland-restoration",
+    description: "Removal of channelisation structures to restore braided river morphology and gravel bar habitats for spawning fish in the Upper Rhine.",
+    operator: "Regierungspräsidium Freiburg",
+    partner: "IKSR / Lachsprojekt Rhein",
+    startDate: "2025-03-01",
+    status: "planned",
+    budget: "€ 2.8M",
+    areaHa: 210,
+    deliveredMetric: "Target: 6 km channel remeandering; 210 ha gravel bar habitat",
+    baselineScores: { quantity: 64, quality: 78, habitat: 74 },
+    healthDelta: delta(0, 0, 8),
+    center: [7.7, 47.9],
+  },
+
+  // ── Po ───────────────────────────────────────────────────────────────────
+  {
+    id: "po-delta-wetland",
+    name: "Po Delta Wetland Re-flooding",
+    basinId: "po",
+    subBasinName: "Po Delta",
+    subBasinHybCode: "2050016550",
+    category: "wetland-restoration",
+    description: "Re-flooding of 1,200 ha of drained lagoon and valley bottom in the Comacchio area, restoring bird habitat and natural water filtration.",
+    operator: "Parco del Delta del Po",
+    partner: "Regione Emilia-Romagna / EU LIFE programme",
+    startDate: "2023-10-01",
+    status: "active",
+    budget: "€ 4.7M",
+    areaHa: 1200,
+    deliveredMetric: "640 ha re-flooded to date; est. 3.8 hm³ water retention added",
+    baselineScores: { quantity: 51, quality: 60, habitat: 64 },
+    healthDelta: delta(5, 6, 16),
+    center: [12.25, 44.75],
+  },
+  {
+    id: "po-drip-lombardy",
+    name: "Lombardy Drip Irrigation Pilot",
+    basinId: "po",
+    subBasinName: "Po di Lambro",
+    subBasinHybCode: "2050016180",
+    category: "irrigation-efficiency",
+    description: "Conversion of 3,400 ha of flood-irrigated cereal fields to precision drip irrigation in the Po-Lambro sub-basin, reducing abstraction by 35%.",
+    operator: "Consorzio di Bonifica Est Ticino Villoresi",
+    partner: "Regione Lombardia / Netafim Italia",
+    startDate: "2024-04-01",
+    status: "active",
+    budget: "€ 5.2M",
+    areaHa: 3400,
+    deliveredMetric: "1,800 ha converted; 12.4 hm³ /yr abstraction avoided to date",
+    baselineScores: { quantity: 51, quality: 60, habitat: 64 },
+    healthDelta: delta(9, 0, 0),
+    center: [9.55, 45.35],
+  },
+  {
+    id: "po-riparian-ticino",
+    name: "Ticino Corridor Reforestation",
+    basinId: "po",
+    subBasinName: "Ticino",
+    subBasinHybCode: "2050015920",
+    category: "reforestation",
+    description: "Planting of 85,000 native riparian trees (alder, willow, poplar) along 45 km of the Ticino corridor to restore shading, bank stability, and insect habitat.",
+    operator: "Parco Lombardo della Valle del Ticino",
+    partner: "Politecnico di Milano / EU LIFE Ticino",
+    startDate: "2025-11-01",
+    status: "planned",
+    budget: "€ 1.9M",
+    areaHa: 320,
+    deliveredMetric: "Target: 85,000 trees; 320 ha riparian woodland established",
+    baselineScores: { quantity: 51, quality: 60, habitat: 64 },
+    healthDelta: delta(0, 4, 11),
+    center: [8.85, 45.5],
+  },
+
+  // ── Danube ───────────────────────────────────────────────────────────────
+  {
+    id: "danube-drava-floodplain",
+    name: "Danube-Drava Floodplain Reconnection",
+    basinId: "danube",
+    subBasinName: "Drau / Drava",
+    subBasinHybCode: "2060033570",
+    category: "floodplain-reconnection",
+    description: "Reconnection of 3,500 ha of the Danube-Drava floodplain in Croatia, one of the largest European floodplain restoration projects, restoring natural flood dynamics and oak-dominated gallery forest.",
+    operator: "JU Priroda / Croatian Ministry of Environment",
+    partner: "WWF Adria / EU LIFE programme",
+    startDate: "2022-05-01",
+    status: "active",
+    budget: "€ 8.1M",
+    areaHa: 3500,
+    deliveredMetric: "1,900 ha floodplain reconnected; 6.2 hm³ flood retention restored",
+    baselineScores: { quantity: 60, quality: 55, habitat: 68 },
+    healthDelta: delta(7, 0, 13),
+    center: [18.85, 45.55],
+  },
+  {
+    id: "danube-iron-gates-bypass",
+    name: "Iron Gates Fish Bypass Channel",
+    basinId: "danube",
+    subBasinName: "Đerdap / Iron Gates",
+    subBasinHybCode: "2060037820",
+    category: "pollution-control",
+    description: "Construction of a 1.8 km fish bypass channel around the Iron Gates I dam, restoring migration corridors for Danube sturgeon and other diadromous species.",
+    operator: "Elektroprivreda Srbije / Hidroelectrica Romania",
+    partner: "WWF / Danube Sturgeon Task Force",
+    startDate: "2021-09-01",
+    endDate: "2024-12-01",
+    status: "completed",
+    budget: "€ 12.4M",
+    areaHa: 180,
+    deliveredMetric: "1.8 km bypass operational; first confirmed sturgeon passage 2024",
+    baselineScores: { quantity: 60, quality: 55, habitat: 68 },
+    healthDelta: delta(0, 0, 6),
+    center: [22.45, 44.68],
+  },
+  {
+    id: "danube-nitrate-buffer",
+    name: "Austrian Nitrate Buffer Strips",
+    basinId: "danube",
+    subBasinName: "Donau – Wien",
+    subBasinHybCode: "2060030640",
+    category: "pollution-control",
+    description: "Installation of 55 km of native grass and wildflower buffer strips along Austrian Danube tributaries to intercept agricultural nitrate and phosphorus before entering the main channel.",
+    operator: "Niederösterreichische Landesregierung",
+    partner: "ÖPUL agri-environment scheme / WWF Österreich",
+    startDate: "2023-03-01",
+    status: "active",
+    budget: "€ 2.3M",
+    areaHa: 420,
+    deliveredMetric: "38 km buffer established; nitrate interception ~22% on monitored reaches",
+    baselineScores: { quantity: 60, quality: 55, habitat: 68 },
+    healthDelta: delta(0, 9, 3),
+    center: [16.45, 48.2],
+  },
+
+  // ── Ebro ─────────────────────────────────────────────────────────────────
+  {
+    id: "ebro-delta-restoration",
+    name: "Ebro Delta Wetland Recovery",
+    basinId: "ebro",
+    subBasinName: "Baix Ebre",
+    subBasinHybCode: "2080013790",
+    category: "wetland-restoration",
+    description: "Restoration of the L'Encanyissada lagoon complex in the Ebro Delta, reversing decades of drainage and saline intrusion to recover 2,200 ha of internationally protected wetland.",
+    operator: "Parc Natural del Delta de l'Ebre",
+    partner: "Generalitat de Catalunya / SEO / BirdLife",
+    startDate: "2023-06-01",
+    status: "active",
+    budget: "€ 6.4M",
+    areaHa: 2200,
+    deliveredMetric: "1,100 ha lagoon habitat restored; flamingo colony returned 2024",
+    baselineScores: { quantity: 44, quality: 58, habitat: 55 },
+    healthDelta: delta(4, 6, 15),
+    center: [0.68, 40.63],
+  },
+  {
+    id: "ebro-drip-aragon",
+    name: "Aragón Drip Irrigation Conversion",
+    basinId: "ebro",
+    subBasinName: "Ebro – Aragón",
+    subBasinHybCode: "2080012480",
+    category: "irrigation-efficiency",
+    description: "Large-scale conversion of 8,500 ha of gravity-irrigated fruit and vegetable fields in Aragón to precision drip and micro-sprinkler irrigation, targeting 40% reduction in water abstractions.",
+    operator: "Comunidades de Regantes del Ebro",
+    partner: "CHE (Confederación Hidrográfica del Ebro) / EU FEADER",
+    startDate: "2023-01-01",
+    status: "active",
+    budget: "€ 14.8M",
+    areaHa: 8500,
+    deliveredMetric: "4,200 ha converted; 28.6 hm³ /yr abstraction avoided to date",
+    baselineScores: { quantity: 44, quality: 58, habitat: 55 },
+    healthDelta: delta(11, 0, 0),
+    center: [-0.35, 41.55],
+  },
+  {
+    id: "ebro-cottonwood-riparian",
+    name: "Native Cottonwood Riparian Recovery",
+    basinId: "ebro",
+    subBasinName: "Ebro Medio",
+    subBasinHybCode: "2080012950",
+    category: "reforestation",
+    description: "Removal of invasive Robinia pseudoacacia and replanting with native black poplar and white willow along 30 km of the middle Ebro, restoring shade, bank stability, and aquatic invertebrate habitat.",
+    operator: "Gobierno de Aragón — Departamento de Agricultura",
+    partner: "SEO / BirdLife Aragón / Fundación Iberdrola",
+    startDate: "2025-10-01",
+    status: "planned",
+    budget: "€ 2.1M",
+    areaHa: 280,
+    deliveredMetric: "Target: 30 km restoration corridor; 280 ha riparian woodland",
+    baselineScores: { quantity: 44, quality: 58, habitat: 55 },
+    healthDelta: delta(0, 3, 9),
+    center: [-0.88, 41.75],
+  },
+
+  // ── Doñana ───────────────────────────────────────────────────────────────
+  {
+    id: "donana-marismas-restoration",
+    name: "Marismas Riparian Buffer Restoration",
+    basinId: "donana",
+    subBasinName: "Guadalquivir Bajo",
+    subBasinHybCode: "2080028430",
+    category: "riparian-buffer",
+    description: "Re-establishment of native riparian buffer zones along the Guadalquivir estuary margins and seasonal streams feeding the Doñana Marismas, reducing agricultural runoff and improving wetland water quality.",
+    operator: "Confederación Hidrográfica del Guadalquivir",
+    partner: "Doñana Biological Station (CSIC) / WWF España",
+    startDate: "2024-02-01",
+    status: "active",
+    budget: "€ 3.4M",
+    areaHa: 580,
+    deliveredMetric: "0.18 / 0.58 hm³ /yr abstraction reduced; 210 ha buffer established",
+    baselineScores: { quantity: 29, quality: 44, habitat: 42 },
+    healthDelta: delta(8, 4, 12),
+    center: [-6.35, 37.0],
+  },
+  {
+    id: "donana-drip-berry",
+    name: "Drip Irrigation Pilot — Berry Cohort A",
+    basinId: "donana",
+    subBasinName: "Condado de Huelva",
+    subBasinHybCode: "2080029100",
+    category: "irrigation-efficiency",
+    description: "Conversion of 740 ha of flood and overhead berry irrigation to sub-surface drip in Huelva province, targeting 35% groundwater abstraction reduction in the critical Doñana aquifer recharge zone.",
+    operator: "Freshuelva / Cooperativa Agrícola Provincial",
+    partner: "Junta de Andalucía / Ministerio para la Transición Ecológica",
+    startDate: "2024-08-01",
+    status: "active",
+    budget: "€ 5.6M",
+    areaHa: 740,
+    deliveredMetric: "0.08 / 0.44 hm³ /yr abstraction avoided; 320 ha converted",
+    baselineScores: { quantity: 29, quality: 44, habitat: 42 },
+    healthDelta: delta(7, 0, 0),
+    center: [-6.85, 37.32],
+  },
+  {
+    id: "donana-aquifer-recharge",
+    name: "Sand Dune Aquifer Recharge Basins",
+    basinId: "donana",
+    subBasinName: "Marismas del Guadalquivir",
+    subBasinHybCode: "2080029210",
+    category: "wetland-restoration",
+    description: "Construction of 14 infiltration basins in the Doñana dune system to capture winter rainfall and channel it into the critically over-exploited Almonte-Marismas aquifer, supplementing base flows to the Marismas.",
+    operator: "Parque Nacional de Doñana / Ministerio para la Transición Ecológica",
+    partner: "Instituto Geológico y Minero de España (IGME)",
+    startDate: "2025-05-01",
+    status: "planned",
+    budget: "€ 7.2M",
+    areaHa: 145,
+    deliveredMetric: "Target: 14 infiltration basins; est. 4.1 hm³ /yr aquifer recharge",
+    baselineScores: { quantity: 29, quality: 44, habitat: 42 },
+    healthDelta: delta(10, 3, 0),
+    center: [-6.5, 36.95],
+  },
+]
+
+export function getProject(id: string): StewardshipProject | undefined {
+  return STEWARDSHIP_PROJECTS.find((p) => p.id === id)
+}
+
+export function getProjectsForBasin(basinId: string): StewardshipProject[] {
+  return STEWARDSHIP_PROJECTS.filter((p) => p.basinId === basinId)
+}
+
 export function getBasin(id: string): Basin | undefined {
   return BASINS.find((b) => b.id === id)
 }

@@ -3,12 +3,13 @@ import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
-import { BASINS, getBasin } from "@/lib/basins"
+import { BASINS, getBasin, getProjectsForBasin } from "@/lib/basins"
 import { ImageryViewer } from "@/components/basin/imagery-viewer"
 import { AssetList } from "@/components/basin/asset-list"
 import { IndexTimeseries } from "@/components/index-timeseries"
 import { getScoreSnapshot } from "@/lib/score-snapshots"
 import { BasinLiveScoreCard, BasinLiveSections } from "@/components/basin/basin-live-sections"
+import { ProjectCard } from "@/components/projects/project-card"
 
 export function generateStaticParams() {
   return BASINS.map((b) => ({ id: b.id }))
@@ -37,6 +38,7 @@ export default async function BasinPage({
   const basin = getBasin(id)
   if (!basin) notFound()
   const scoreSnapshot = getScoreSnapshot(id)
+  const projects = getProjectsForBasin(id)
   const displayBasin = scoreSnapshot
     ? {
         ...basin,
@@ -105,6 +107,26 @@ export default async function BasinPage({
             </div>
           </div>
           <AssetList assets={displayBasin.assets} />
+
+          {/* Restoration projects */}
+          {projects.length > 0 && (
+            <section>
+              <div className="mb-4 flex items-baseline justify-between">
+                <h3 className="text-sm font-semibold">Restoration Projects</h3>
+                <Link
+                  href={`/projects?basin=${basin.id}`}
+                  className="text-xs text-primary hover:underline"
+                >
+                  View all ({projects.length}) →
+                </Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {projects.map((p) => (
+                  <ProjectCard key={p.id} project={p} compact />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </main>
       <SiteFooter />

@@ -48,6 +48,8 @@ export function SatelliteImage({
 }: SatelliteImageProps) {
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  /** Server JSON `hint` when /api/cdse/image returns 503 (e.g. missing ENABLE_LIVE_DATA). */
+  const [liveDisabledHint, setLiveDisabledHint] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
 
   const params = new URLSearchParams()
@@ -67,11 +69,18 @@ export function SatelliteImage({
     const controller = new AbortController()
     setState("loading")
     setErrorMsg(null)
+    setLiveDisabledHint(null)
     fetch(requestedSrc, { method: "GET", cache: "force-cache", signal: controller.signal })
       .then(async (r) => {
         if (r.ok) {
           setState("ready")
         } else if (r.status === 503) {
+          try {
+            const j = (await r.json()) as { hint?: unknown; error?: unknown }
+            if (j?.hint != null) setLiveDisabledHint(String(j.hint))
+          } catch {
+            /* ignore */
+          }
           setState("unconfigured")
         } else {
           let msg = `Sentinel Hub error ${r.status}`
@@ -151,11 +160,17 @@ export function SatelliteImage({
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5 p-6 text-center">
           <Satellite className="h-6 w-6 text-primary" />
           <div className="text-sm font-medium">Live Sentinel-2 imagery ready to wire up</div>
-          <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-            Add <code className="rounded bg-muted px-1 font-mono text-[11px]">CDSE_CLIENT_ID</code> and{" "}
-            <code className="rounded bg-muted px-1 font-mono text-[11px]">CDSE_CLIENT_SECRET</code> in project
-            settings to fetch this tile from the Copernicus Data Space Ecosystem.
-          </p>
+          {liveDisabledHint ? (
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground">{liveDisabledHint}</p>
+          ) : (
+            <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+              On the server, set <code className="rounded bg-muted px-1 font-mono text-[11px]">ENABLE_LIVE_DATA</code>{" "}
+              to <code className="rounded bg-muted px-1 font-mono text-[11px]">true</code> and add{" "}
+              <code className="rounded bg-muted px-1 font-mono text-[11px]">CDSE_CLIENT_ID</code> /{" "}
+              <code className="rounded bg-muted px-1 font-mono text-[11px]">CDSE_CLIENT_SECRET</code> (Vercel
+              project env) so this route can call the Copernicus Data Space Ecosystem.
+            </p>
+          )}
         </div>
       )}
 

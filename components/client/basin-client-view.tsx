@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import type { Basin } from "@/lib/basins"
+import { getProjectsForBasin } from "@/lib/basins"
 import { SatelliteImage } from "@/components/satellite-image"
 import { useLiveScoreAutoRefresh } from "@/components/live-score-auto-refresh"
 import { getDemoInputs, type SatelliteInputs } from "@/lib/score"
@@ -46,20 +47,6 @@ const LAYER_LEGEND: Record<Layer, { from: string; to: string; lo: string; hi: st
   true:  { from: "#c8b89a", to: "#4a7a5a", lo: "land",  hi: "water" },
 }
 
-const STEWARDSHIP: Record<string, { name: string; loc: string; partner: string; progress: number; budget: string; delivered: string }[]> = {
-  donana: [
-    { name: "Marismas riparian buffer restoration", loc: "Lower Guadalquivir, km 12–18", partner: "WWF Spain", progress: 31, budget: "€ 320k", delivered: "0.18 / 0.58 hm³" },
-    { name: "Drip-irrigation pilot — berry cohort A", loc: "Huelva North cluster", partner: "Supplier co-op / CSIC", progress: 18, budget: "€ 740k", delivered: "0.08 / 0.44 hm³" },
-  ],
-  "murray-darling": [
-    { name: "Wetland rehabilitation — Ramsar site 7", loc: "Menindee reach", partner: "NSW DPI", progress: 44, budget: "A$ 580k", delivered: "1.2 / 2.7 hm³" },
-    { name: "Riparian revegetation — Murray main", loc: "Barmah-Millewa corridor", partner: "Murray CMA", progress: 62, budget: "A$ 210k", delivered: "0.41 / 0.66 hm³" },
-  ],
-  rhine: [
-    { name: "Floodplain reconnection — Upper Rhine", loc: "Alsace stretch", partner: "IKSR / WWF DE", progress: 78, budget: "€ 180k", delivered: "0.38 / 0.49 hm³" },
-    { name: "Cooling-water reduction pilot", loc: "Duisburg industrial zone", partner: "Duisburg Hafen", progress: 55, budget: "€ 450k", delivered: "0.22 / 0.40 hm³" },
-  ],
-}
 
 
 // ── colour helpers ─────────────────────────────────────────────────────────
@@ -668,17 +655,20 @@ function SitesPanel({ basin }: { basin: Basin }) {
 // ══════════════════════════════════════════════════════════════════════════
 // Panel: Stewardship
 // ══════════════════════════════════════════════════════════════════════════
+const STATUS_PROGRESS: Record<string, number> = { active: 50, completed: 100, planned: 5 }
+const STATUS_COLOR_CLIENT: Record<string, string> = { active: "#10b981", completed: "#3b82f6", planned: "#9ca3af" }
+
 function StewardPanel({ basin }: { basin: Basin }) {
-  const projects = STEWARDSHIP[basin.id] ?? []
-  const totalContracted = projects.length > 0 ? projects.reduce((s, p) => s + parseFloat(p.delivered.split(" / ")[1] ?? "0"), 0) : 0
-  const totalDelivered  = projects.length > 0 ? projects.reduce((s, p) => s + parseFloat(p.delivered.split(" / ")[0] ?? "0"), 0) : 0
+  const projects = getProjectsForBasin(basin.id)
+  const active = projects.filter(p => p.status === "active").length
+  const completed = projects.filter(p => p.status === "completed").length
 
   if (projects.length === 0) {
     return (
       <div style={S.section}>
         <div style={S.railH}><span>Stewardship projects</span></div>
         <div style={{ fontSize: 12, color: INK[4] }}>No active stewardship projects registered for this basin.</div>
-        <button style={{ marginTop: 10, fontSize: 12, color: "oklch(0.55 0.10 220)", fontWeight: 600, cursor: "pointer", background: "none", border: "none", padding: 0 }}>+ Propose a project →</button>
+        <Link href="/projects" style={{ marginTop: 10, display: "block", fontSize: 12, color: "oklch(0.55 0.10 220)", fontWeight: 600, cursor: "pointer" }}>Browse all projects →</Link>
       </div>
     )
   }
@@ -686,12 +676,12 @@ function StewardPanel({ basin }: { basin: Basin }) {
   return (
     <>
       <div style={S.section}>
-        <div style={S.railH}><span>Replenishment portfolio</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>VBMA 2.0</span></div>
+        <div style={S.railH}><span>Restoration portfolio</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>HydroBASINS L8</span></div>
         <div style={{ display: "flex", gap: 8, marginBottom: 4 }}>
           {[
-            { label: "Contracted", val: totalContracted.toFixed(2), sub: "hm³ / yr" },
-            { label: "Confirmed",  val: totalDelivered.toFixed(2),  sub: "satellite-verified" },
-            { label: "Projects",   val: projects.length,            sub: "active" },
+            { label: "Total",     val: projects.length, sub: "projects" },
+            { label: "Active",    val: active,          sub: "in progress" },
+            { label: "Completed", val: completed,       sub: "satellite-verified" },
           ].map(k => (
             <div key={k.label} style={{ flex: 1, ...S.kpi }}>
               <div style={{ fontSize: 10, color: INK[4] }}>{k.label}</div>
@@ -702,26 +692,38 @@ function StewardPanel({ basin }: { basin: Basin }) {
         </div>
       </div>
       <div style={S.section}>
-        <div style={S.railH}><span>Active projects</span></div>
-        {projects.map((p, i) => (
-          <div key={i} style={{ background: "#fff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "10px 12px", marginBottom: 8 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: INK[1] }}>{p.name}</div>
-                <div style={{ fontSize: 10, color: INK[3], marginTop: 2 }}>{p.loc} · {p.partner}</div>
+        <div style={S.railH}><span>All projects</span><span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>{projects.length} total</span></div>
+        {projects.map((p) => {
+          const progress = STATUS_PROGRESS[p.status] ?? 0
+          const color = STATUS_COLOR_CLIENT[p.status] ?? "#9ca3af"
+          return (
+            <Link key={p.id} href={`/projects/${p.id}`} style={{ textDecoration: "none" }}>
+              <div style={{ background: "#fff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "10px 12px", marginBottom: 8, cursor: "pointer" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: INK[1] }}>{p.name}</div>
+                    <div style={{ fontSize: 10, color: INK[3], marginTop: 2 }}>{p.subBasinName} · {p.partner.split(" / ")[0]}</div>
+                  </div>
+                  <span style={{ fontSize: 9, fontWeight: 700, padding: "1px 6px", borderRadius: 999, background: color + "18", color, border: `1px solid ${color}40`, flexShrink: 0, marginLeft: 8, textTransform: "capitalize" }}>
+                    {p.status}
+                  </span>
+                </div>
+                <div style={{ height: 4, borderRadius: 999, background: "rgba(0,0,0,0.07)", overflow: "hidden", marginBottom: 6 }}>
+                  <div style={{ height: "100%", width: `${progress}%`, background: color, borderRadius: 999, transition: "width 0.6s ease" }} />
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: INK[3] }}>
+                  <span>{p.areaHa.toLocaleString()} ha · {p.budget}</span>
+                  {p.healthDelta.overall > 0 && (
+                    <span style={{ color: "#10b981", fontWeight: 600 }}>+{p.healthDelta.overall} BHS pts</span>
+                  )}
+                </div>
               </div>
-              <span style={{ fontSize: 12, fontWeight: 700, color: INK[2], fontVariantNumeric: "tabular-nums", flexShrink: 0, marginLeft: 8 }}>{p.progress}%</span>
-            </div>
-            <div style={{ height: 5, borderRadius: 999, background: "rgba(0,0,0,0.08)", overflow: "hidden", marginBottom: 8 }}>
-              <div style={{ height: "100%", width: `${p.progress}%`, background: "#10b981", borderRadius: 999, transition: "width 0.6s ease" }} />
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: INK[3] }}>
-              <span>Delivered: <strong style={{ color: INK[2] }}>{p.delivered}</strong></span>
-              <span>Budget: <strong style={{ color: INK[2] }}>{p.budget}</strong></span>
-            </div>
-          </div>
-        ))}
-        <button style={{ fontSize: 12, color: "oklch(0.55 0.10 220)", fontWeight: 600, cursor: "pointer", background: "none", border: "none", padding: 0 }}>+ Propose new project →</button>
+            </Link>
+          )
+        })}
+        <Link href={`/projects?basin=${basin.id}`} style={{ fontSize: 12, color: "oklch(0.55 0.10 220)", fontWeight: 600, cursor: "pointer", display: "block", marginTop: 4 }}>
+          View full project detail →
+        </Link>
       </div>
     </>
   )
@@ -737,8 +739,11 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
   const [overlay, setOverlay] = useState<Layer>("true")
   const [opacity, setOpacity] = useState(0.85)
   const [timeIdx, setTimeIdx] = useState(TIMELINE.length - 1)
-  const [showSites, setShowSites] = useState(true)
-  const [compare, setCompare]   = useState(false)
+  const [showSites, setShowSites]       = useState(true)
+  const [showProjects, setShowProjects] = useState(true)
+  const [compare, setCompare]           = useState(false)
+
+  const basinProjects = getProjectsForBasin(basin.id)
 
   const displayBasin = hydratedScore
     ? {
@@ -820,21 +825,45 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
           />
 
           {/* Site markers overlay */}
-          {showSites && displayBasin.assets.map(a => {
-            const c = RAG_COLOR[a.status]
-            // Approximate pixel position within bbox
+          {(() => {
             const [minLon, minLat, maxLon, maxLat] = displayBasin.bbox
-            const px = ((a.center[0] - minLon) / (maxLon - minLon)) * 100
-            const py = ((maxLat - a.center[1]) / (maxLat - minLat)) * 100
+            const pos = (center: [number, number]) => ({
+              px: Math.max(4, Math.min(92, ((center[0] - minLon) / (maxLon - minLon)) * 100)),
+              py: Math.max(8, Math.min(82, ((maxLat - center[1]) / (maxLat - minLat)) * 100)),
+            })
             return (
-              <div key={a.id} style={{ position: "absolute", left: `${Math.max(5, Math.min(90, px))}%`, top: `${Math.max(10, Math.min(80, py))}%`, transform: "translate(-50%,-50%)", cursor: "pointer", zIndex: 10 }}>
-                <div style={{ width: 12, height: 12, borderRadius: "50%", background: c, border: "2px solid #fff", boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }} />
-                <div style={{ position: "absolute", top: 14, left: "50%", transform: "translateX(-50%)", fontSize: 9, fontWeight: 600, color: "#0d1b2a", background: "rgba(255,255,255,0.9)", borderRadius: 4, padding: "1px 4px", whiteSpace: "nowrap", boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}>
-                  {a.name.split(" ").slice(0, 2).join(" ")}
-                </div>
-              </div>
+              <>
+                {/* Asset site markers */}
+                {showSites && displayBasin.assets.map(a => {
+                  const c = RAG_COLOR[a.status]
+                  const { px, py } = pos(a.center)
+                  return (
+                    <div key={a.id} style={{ position: "absolute", left: `${px}%`, top: `${py}%`, transform: "translate(-50%,-50%)", cursor: "pointer", zIndex: 10 }}>
+                      <div style={{ width: 12, height: 12, borderRadius: "50%", background: c, border: "2px solid #fff", boxShadow: "0 1px 4px rgba(0,0,0,0.4)" }} />
+                      <div style={{ position: "absolute", top: 15, left: "50%", transform: "translateX(-50%)", fontSize: 9, fontWeight: 600, color: "#0d1b2a", background: "rgba(255,255,255,0.92)", borderRadius: 4, padding: "1px 4px", whiteSpace: "nowrap", boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}>
+                        {a.name.split(" ").slice(0, 2).join(" ")}
+                      </div>
+                    </div>
+                  )
+                })}
+
+                {/* Restoration project markers — green diamond */}
+                {showProjects && basinProjects.map(p => {
+                  const { px, py } = pos(p.center)
+                  const statusC = p.status === "completed" ? "#3b82f6" : p.status === "planned" ? "#9ca3af" : "#10b981"
+                  return (
+                    <Link key={p.id} href={`/projects/${p.id}`} style={{ position: "absolute", left: `${px}%`, top: `${py}%`, transform: "translate(-50%,-50%)", cursor: "pointer", zIndex: 11, textDecoration: "none" }}>
+                      {/* Diamond shape */}
+                      <div style={{ width: 11, height: 11, background: statusC, border: "2px solid #fff", boxShadow: `0 0 0 1.5px ${statusC}, 0 2px 5px rgba(0,0,0,0.4)`, transform: "rotate(45deg)" }} />
+                      <div style={{ position: "absolute", top: 15, left: "50%", transform: "translateX(-50%)", fontSize: 9, fontWeight: 600, color: "#fff", background: `${statusC}ee`, borderRadius: 4, padding: "1px 5px", whiteSpace: "nowrap", boxShadow: "0 1px 3px rgba(0,0,0,0.25)" }}>
+                        {p.name.split(" ").slice(0, 3).join(" ")}
+                      </div>
+                    </Link>
+                  )
+                })}
+              </>
             )
-          })}
+          })()}
 
           {/* Legend */}
           <div style={{ position: "absolute", bottom: 72, left: 16, background: "rgba(13,27,42,0.88)", backdropFilter: "blur(8px)", borderRadius: 10, padding: "10px 12px", minWidth: 160, border: "1px solid rgba(255,255,255,0.08)" }}>
@@ -926,8 +955,9 @@ export function BasinClientView({ basin, liveScore }: { basin: Basin; liveScore?
 
         {/* Toggles */}
         {[
-          { label: "Compare", active: compare,   set: () => setCompare(v => !v) },
-          { label: "Sites",   active: showSites, set: () => setShowSites(v => !v) },
+          { label: "Compare",  active: compare,       set: () => setCompare(v => !v) },
+          { label: "Sites",    active: showSites,     set: () => setShowSites(v => !v) },
+          { label: "Projects", active: showProjects,  set: () => setShowProjects(v => !v) },
         ].map(btn => (
           <button key={btn.label} onClick={btn.set}
             style={{ fontSize: 10, fontWeight: 600, padding: "3px 9px", borderRadius: 6, border: `1px solid ${btn.active ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.08)"}`, cursor: "pointer", background: btn.active ? "rgba(255,255,255,0.12)" : "transparent", color: btn.active ? "#fff" : "rgba(255,255,255,0.45)", transition: "all 0.12s" }}>
