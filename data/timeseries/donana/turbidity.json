@@ -1,0 +1,215 @@
+{
+  "basinId": "donana",
+  "index": "turbidity",
+  "generatedAt": "2026-04-27T19:43:09.248Z",
+  "from": "2024-04-27",
+  "to": "2026-03-19",
+  "bbox": [
+    -7.2,
+    36.7,
+    -6,
+    37.7
+  ],
+  "points": [
+    {
+      "date": "2024-04-27",
+      "mean": 0.1151,
+      "min": 0,
+      "max": 0.5628,
+      "stDev": 0.0752,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-05-27",
+      "mean": 0.1233,
+      "min": 0,
+      "max": 0.6247,
+      "stDev": 0.0778,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-06-26",
+      "mean": 0.1216,
+      "min": 0,
+      "max": 0.6696,
+      "stDev": 0.093,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-07-26",
+      "mean": 0.1181,
+      "min": 0,
+      "max": 0.7425,
+      "stDev": 0.0874,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-08-25",
+      "mean": 0.1725,
+      "min": 0,
+      "max": 1.8784,
+      "stDev": 0.2245,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-09-24",
+      "mean": 0.0741,
+      "min": 0,
+      "max": 0.7951,
+      "stDev": 0.0647,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-10-24",
+      "mean": 0.0737,
+      "min": 0,
+      "max": 1.5368,
+      "stDev": 0.0989,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-11-23",
+      "mean": 0.056,
+      "min": 0,
+      "max": 0.5184,
+      "stDev": 0.0511,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2024-12-23",
+      "mean": 0.0585,
+      "min": 0,
+      "max": 0.5496,
+      "stDev": 0.0522,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-01-22",
+      "mean": 0.1325,
+      "min": 0,
+      "max": 1.7891,
+      "stDev": 0.1839,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-02-21",
+      "mean": 0.1336,
+      "min": 0,
+      "max": 1.7997,
+      "stDev": 0.2059,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-03-23",
+      "mean": 0.1008,
+      "min": 0,
+      "max": 1.1128,
+      "stDev": 0.0976,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-04-22",
+      "mean": 0.0988,
+      "min": 0,
+      "max": 0.5494,
+      "stDev": 0.0695,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-05-22",
+      "mean": 0.1243,
+      "min": 0,
+      "max": 1.1591,
+      "stDev": 0.0897,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-06-21",
+      "mean": 0.1231,
+      "min": 0,
+      "max": 0.5946,
+      "stDev": 0.0865,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-07-21",
+      "mean": 0.1219,
+      "min": 0,
+      "max": 0.6345,
+      "stDev": 0.0884,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-08-20",
+      "mean": 0.1132,
+      "min": 0,
+      "max": 0.5865,
+      "stDev": 0.0879,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-09-19",
+      "mean": 0.1016,
+      "min": 0,
+      "max": 0.5408,
+      "stDev": 0.0774,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-10-19",
+      "mean": 0.1168,
+      "min": 0,
+      "max": 1.8926,
+      "stDev": 0.1863,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-11-18",
+      "mean": 0.0713,
+      "min": 0,
+      "max": 1.4238,
+      "stDev": 0.0876,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2025-12-18",
+      "mean": 0.0561,
+      "min": 0,
+      "max": 0.6833,
+      "stDev": 0.0506,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2026-01-17",
+      "mean": 0.0743,
+      "min": 0,
+      "max": 0.7656,
+      "stDev": 0.0566,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2026-02-16",
+      "mean": 0.0678,
+      "min": 0,
+      "max": 0.5412,
+      "stDev": 0.0624,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2026-03-18",
+      "mean": 0.0792,
+      "min": 0,
+      "max": 1.0628,
+      "stDev": 0.0743,
+      "sampleCount": 59541
+    },
+    {
+      "date": "2026-03-19",
+      "mean": 0.0798,
+      "min": 0,
+      "max": 0.5849,
+      "stDev": 0.0685,
+      "sampleCount": 59541
+    }
+  ]
+}

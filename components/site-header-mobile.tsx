@@ -10,6 +10,8 @@ import type { NavLink } from "@/components/site-header"
 
 const DEFAULT_LINKS: NavLink[] = [
   { href: "/#regulations", label: "Compliance" },
+const LINKS = [
+  { href: "/portfolio", label: "Portfolio" },
   { href: "/#methodology", label: "Methodology" },
   { href: "/#data", label: "Data" },
 ]

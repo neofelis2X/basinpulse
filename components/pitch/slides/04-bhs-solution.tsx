@@ -4,7 +4,7 @@ import { ScoreRing } from "../shared/score-ring"
 const SUB_INDICES = [
   { label: "Water Quantity", score: 29, trend: -10, sources: "Sentinel-2 NDWI · NDMI · ERA5 precipitation", status: "red" as const },
   { label: "Water Quality", score: 44, trend: -5, sources: "B04 turbidity · B05/B04 Chl-a proxy · MNDWI clarity", status: "red" as const },
-  { label: "Riparian Habitat", score: 42, trend: -8, sources: "NDVI riparian mean · 3yr trend · bare-fraction deforestation", status: "red" as const },
+  { label: "Riparian Habitat", score: 42, trend: -8, sources: "NDVI riparian mean · seasonal NDVI trend · bare-fraction proxy", status: "red" as const },
 ]
 
 export function Slide04BhsSolution() {

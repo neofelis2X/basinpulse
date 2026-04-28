@@ -1,0 +1,215 @@
+{
+  "basinId": "ebro",
+  "index": "ndwi",
+  "generatedAt": "2026-04-27T19:42:55.449Z",
+  "from": "2024-04-27",
+  "to": "2026-03-19",
+  "bbox": [
+    -2,
+    40.5,
+    2.5,
+    43
+  ],
+  "points": [
+    {
+      "date": "2024-04-27",
+      "mean": -0.3578,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3201,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-05-27",
+      "mean": -0.3412,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3157,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-06-26",
+      "mean": -0.3849,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3187,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-07-26",
+      "mean": -0.3834,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3166,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-08-25",
+      "mean": -0.3544,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3522,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-09-24",
+      "mean": -0.3607,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4303,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-10-24",
+      "mean": -0.3456,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.407,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-11-23",
+      "mean": -0.3807,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3775,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2024-12-23",
+      "mean": -0.3683,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4195,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-01-22",
+      "mean": -0.353,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3599,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-02-21",
+      "mean": -0.3072,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3741,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-03-23",
+      "mean": -0.3237,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4063,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-04-22",
+      "mean": -0.433,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3122,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-05-22",
+      "mean": -0.4401,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.282,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-06-21",
+      "mean": -0.3829,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3241,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-07-21",
+      "mean": -0.243,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.2509,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-08-20",
+      "mean": -0.3171,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4387,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-09-19",
+      "mean": -0.3088,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4162,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-10-19",
+      "mean": -0.3079,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4684,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-11-18",
+      "mean": -0.3136,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.384,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2025-12-18",
+      "mean": -0.2938,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.419,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-01-17",
+      "mean": -0.2459,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4874,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-02-16",
+      "mean": -0.3067,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.511,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-03-18",
+      "mean": -0.3591,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4264,
+      "sampleCount": 558114
+    },
+    {
+      "date": "2026-03-19",
+      "mean": -0.362,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4246,
+      "sampleCount": 558114
+    }
+  ]
+}

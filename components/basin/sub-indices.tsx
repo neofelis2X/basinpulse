@@ -77,7 +77,7 @@ function Trend({ value }: { value: number }) {
   const Icon = positive ? ArrowUp : ArrowDown
   return (
     <span
-      title="Sub-index score change (pts). Live: recent vs early satellite windows; baseline-only: quantity/quality often flat, habitat may use NDVI Δ."
+      title="Sub-index score change (pts). Live: recent vs early satellite windows; baseline-only: quantity/quality often flat, habitat trend may use seasonal NDVI Δ × 50."
       className={
         "inline-flex items-center gap-0.5 text-xs font-medium " +
         (positive ? "text-[var(--rag-green)]" : "text-[var(--rag-red)]")

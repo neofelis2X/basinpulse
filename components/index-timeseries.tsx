@@ -83,6 +83,7 @@ export function IndexTimeseries({
   const [points, setPoints]   = useState<Point[] | null>(null)
   const [state, setState]     = useState<"loading" | "ready" | "unconfigured" | "error">("loading")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [dataSource, setDataSource] = useState<"sentinel2" | "synthetic" | null>(null)
   // Caller-supplied range wins; otherwise use the selected preset
   const [from, to] = fromProp && toProp ? [fromProp, toProp] : presetRange(preset)
 
@@ -96,6 +97,7 @@ export function IndexTimeseries({
 
     let cancelled = false
     setState("loading")
+    setDataSource(null)
     fetch(`/api/cdse/timeseries?${params.toString()}`, { cache: "force-cache" })
       .then(async (r) => {
         const json = await r.json()
@@ -104,12 +106,15 @@ export function IndexTimeseries({
           const real = (json.points ?? []).filter((p: Point) => p.mean !== null)
           if (real.length > 0) {
             setPoints(real)
+            setDataSource("sentinel2")
           } else {
             setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+            setDataSource("synthetic")
           }
           setState("ready")
         } else if (r.status === 503) {
           setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+          setDataSource("synthetic")
           setState("ready")
         } else {
           const message = String(json?.error ?? `Error ${r.status}`)
@@ -129,6 +134,7 @@ export function IndexTimeseries({
               `[IndexTimeseries] fallback to synthetic series (${target}, ${index}, status=${r.status}): ${message}`,
             )
             setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+            setDataSource("synthetic")
             setState("ready")
           } else {
             console.error(
@@ -150,6 +156,7 @@ export function IndexTimeseries({
           `[IndexTimeseries] network error, fallback to synthetic (${target}, ${index}): ${message}`,
         )
         setPoints(syntheticSeries(index, basinId ?? assetId ?? "x"))
+        setDataSource("synthetic")
         setState("ready")
       })
     return () => { cancelled = true }
@@ -181,8 +188,18 @@ export function IndexTimeseries({
             ))}
           </div>
         )}
-        <div className="text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           {points && state === "ready" ? `${points.length} obs · ${from.slice(0, 7)} → ${to.slice(0, 7)}` : ""}
+          {dataSource === "sentinel2" && (
+            <span className="rounded bg-sky-500/10 px-1.5 py-0.5 font-medium text-sky-600 dark:text-sky-400">
+              Sentinel-2 L2A
+            </span>
+          )}
+          {dataSource === "synthetic" && (
+            <span className="rounded bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-600 dark:text-amber-400">
+              Baseline estimate
+            </span>
+          )}
         </div>
       </div>
       <div style={{ height }} className="w-full">

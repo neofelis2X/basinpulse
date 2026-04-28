@@ -47,15 +47,18 @@ export function SiteHeader({
           />
           <span className="text-base">BasinPulse</span>
         </Link>
-
-        {isBackMode ? (
-          <Link
-            href={backTo!.href}
-            aria-label={backTo!.label ?? "Back"}
-            className="ml-auto inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">{backTo!.label ?? "Back"}</span>
+        <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+          <Link href="/portfolio" className="hover:text-foreground">
+            Portfolio
+          </Link>
+          <Link href="/projects" className="hover:text-foreground">
+            Projects
+          </Link>
+          <Link href="/#methodology" className="hover:text-foreground">
+            Methodology
+          </Link>
+          <Link href="/#data" className="hover:text-foreground">
+            Data
           </Link>
         ) : (
           <>

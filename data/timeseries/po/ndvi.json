@@ -1,0 +1,215 @@
+{
+  "basinId": "po",
+  "index": "ndvi",
+  "generatedAt": "2026-04-27T19:42:23.989Z",
+  "from": "2024-04-27",
+  "to": "2026-03-19",
+  "bbox": [
+    6.5,
+    44,
+    13.5,
+    46
+  ],
+  "points": [
+    {
+      "date": "2024-04-27",
+      "mean": 0.2784,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4619,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-05-27",
+      "mean": 0.373,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3627,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-06-26",
+      "mean": 0.4333,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.397,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-07-26",
+      "mean": 0.431,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3993,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-08-25",
+      "mean": 0.3899,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4772,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-09-24",
+      "mean": 0.3483,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4151,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-10-24",
+      "mean": 0.2718,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4271,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-11-23",
+      "mean": 0.2404,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4666,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2024-12-23",
+      "mean": 0.1696,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4533,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-01-22",
+      "mean": 0.2128,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3498,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-02-21",
+      "mean": 0.2445,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3925,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-03-23",
+      "mean": 0.3091,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3699,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-04-22",
+      "mean": 0.383,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3995,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-05-22",
+      "mean": 0.4599,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3895,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-06-21",
+      "mean": 0.4565,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3852,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-07-21",
+      "mean": 0.3899,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.4279,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-08-20",
+      "mean": 0.3126,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.5409,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-09-19",
+      "mean": 0.2797,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.433,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-10-19",
+      "mean": 0.301,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3442,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-11-18",
+      "mean": 0.2443,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.5314,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2025-12-18",
+      "mean": 0.204,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3951,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2026-01-17",
+      "mean": 0.1183,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3728,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2026-02-16",
+      "mean": 0.2667,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3886,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2026-03-18",
+      "mean": 0.3216,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.3698,
+      "sampleCount": 693310
+    },
+    {
+      "date": "2026-03-19",
+      "mean": 0.3257,
+      "min": -1,
+      "max": 1,
+      "stDev": 0.367,
+      "sampleCount": 693310
+    }
+  ]
+}
